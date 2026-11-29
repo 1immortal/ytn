@@ -24,7 +24,7 @@ import kotlinx.coroutines.sync.withLock
  * only when a watch with YTN installed is reachable ([WearLink.CAPABILITY_WATCH]). Without Google Play services the
  * Data Layer isn't available; every call then fails quietly and the phone app works as before.
  */
-class WearBridge(private val context: Context, private val scope: CoroutineScope, private val transport: WearTransport = PlayWearTransport(context)) {
+class WearBridge(private val context: Context, private val scope: CoroutineScope, private val transport: WearTransport = WearTransports.create(context)) {
     private val prefs get() = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private val lock = Mutex()
 

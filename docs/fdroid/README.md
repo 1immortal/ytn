@@ -1,0 +1,50 @@
+# Publishing YTN on F-Droid and IzzyOnDroid
+
+This is a checklist, not a submission. Do not file an inclusion request until a release that contains the `fdroid` flavor has been tagged and `truenas-companion-fdroid.apk` (plus a `.sha256` file) is attached to the GitHub release.
+
+The official F-Droid inclusion policy also asks for about three months of active development, unless the app already has proven users. YTN's first public commit is 25 September 2026, so the earliest straightforward date is around 25 December 2026. IzzyOnDroid does not have that rule.
+
+## What the two phone builds are
+
+| Asset | Flavor | Wear OS companion | In-app GitHub updater |
+|---|---|---|---|
+| `truenas-companion-release.apk` | `full` (default) | Yes (needs Google Play services) | Yes |
+| `truenas-companion-fdroid.apk` | `fdroid` | No | No (updates come from the store) |
+
+Both use the same application id (`app.truenascompanion`) and the same signing key, so either APK can replace the other. Installing the F-Droid build over the GitHub build drops Wear support and the in-app updater. The Wear APK (`truenas-companion-wear-release.apk`) stays a GitHub-only sidecar and only talks to the `full` phone build.
+
+## Before a release
+
+1. `./gradlew assembleFullRelease assembleFdroidRelease assembleWearRelease` (with the release keystore).
+2. `tools/name-release-apks.sh` if the published names are not already next to the Gradle outputs.
+3. `tools/check-fdroid-apk.sh app/build/outputs/apk/fdroid/release/truenas-companion-fdroid.apk` — no Play services, no `REQUEST_INSTALL_PACKAGES`, no `0x504B4453` dependency-metadata block.
+4. Wear capability check on the *full* phone APK and the Wear APK (`docs/BUILDING.md`).
+5. Attach `truenas-companion-release.apk`, `truenas-companion-debug.apk`, `truenas-companion-wear-release.apk`, `truenas-companion-fdroid.apk`, and a `.sha256` file for each.
+
+`fastlane/metadata/android/en-US/` is the store listing (title, descriptions, icon, screenshots, changelog). Bump `changelogs/<versionCode>.txt` when you bump `versionCode`.
+
+## Recommended order
+
+### 1. IzzyOnDroid first
+
+Faster review, and they publish the developer-signed APK from the GitHub release (they do not rebuild).
+
+- Policy: <https://izzyondroid.org/docs/general/AppInclusionPolicy/>
+- Open an **App Inclusion Request** (use the issue template) at <https://codeberg.org/IzzyOnDroid/repodata/issues>
+- Point them at the `truenas-companion-fdroid.apk` asset, not the full GitHub APK.
+- Fastlane metadata must already be in this repo.
+
+### 2. Official F-Droid
+
+- Policy and process: [Inclusion Policy](https://f-droid.org/docs/Inclusion_Policy/), [Submitting to F-Droid Quick Start](https://f-droid.org/docs/Submitting_to_F-Droid_Quick_Start_Guide/), [Build Metadata Reference](https://f-droid.org/docs/Build_Metadata_Reference/), [Reproducible Builds](https://f-droid.org/docs/Reproducible_Builds/).
+- Fork <https://gitlab.com/fdroid/fdroiddata>, copy `docs/fdroid/app.truenascompanion.yml` to `metadata/app.truenascompanion.yml`, and set `versionName`, `versionCode` and `commit` to the first tag that includes this flavor (leave `gradle: [fdroid]` as it is).
+- `Binaries` plus `AllowedAPKSigningKeys` ask F-Droid to rebuild the `fdroid` flavor and reuse the developer signature if the bytes match. The GitHub asset they compare must be `truenas-companion-fdroid.apk`, not the full APK.
+- After the metadata merge, the app typically appears in the main repository in 24–48 hours. The first review itself is volunteer-paced and can take weeks.
+
+Do not submit the `full` APK to either store: it contains `com.google.android.gms:play-services-wearable`.
+
+## Reproducibility (checked on this branch)
+
+Two `assembleFdroidRelease` builds from a clean `app/build`, without a signing keystore, `--no-build-cache` and `--no-configuration-cache` on the second strict run, produced **byte-identical** unsigned APKs (`app-fdroid-release-unsigned.apk`, SHA-256 `0daf181a77d7a331be86adf46ee9975a0e2609a7e23d72a5a334ae6fb0cf0d7a`).
+
+Signed APKs will differ from the unsigned ones by the signing block only. `dependenciesInfo { includeInApk = false }` is set, so that block must not contain Google's `0x504B4453` dependency metadata. If F-Droid's signature copy fails, try signing the official release with `apksigner sign --alignment-preserved`.

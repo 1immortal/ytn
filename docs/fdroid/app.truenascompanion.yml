@@ -1,0 +1,40 @@
+# Draft fdroiddata metadata for app.truenascompanion.
+# Do not submit until the first tag that includes the fdroid flavor has been published
+# with truenas-companion-fdroid.apk attached (and the 3-month inclusion clock is considered).
+# Copy into a fork of https://gitlab.com/fdroid/fdroiddata as metadata/app.truenascompanion.yml
+# and adjust versionName / versionCode / commit to that tag.
+
+Categories:
+  - System
+  - Connectivity
+License: MIT
+AuthorName: Pavel Zeldin
+SourceCode: https://github.com/1immortal/ytn
+IssueTracker: https://github.com/1immortal/ytn/issues
+Changelog: https://github.com/1immortal/ytn/releases
+
+AutoName: YTN
+
+RepoType: git
+Repo: https://github.com/1immortal/ytn.git
+
+Binaries: https://github.com/1immortal/ytn/releases/download/v%v/truenas-companion-fdroid.apk
+AllowedAPKSigningKeys: 92fb06a9b958c4a08f0db43e1e4b9b2c6ee0a9cdf4a91ffd2421a11277f5e608
+
+# Replace versionName / versionCode / commit with the first tag that includes the fdroid flavor.
+Builds:
+  - versionName: PLACEHOLDER
+    versionCode: 40
+    commit: vPLACEHOLDER
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-21-jdk-headless
+      - update-alternatives --auto java
+    gradle:
+      - fdroid
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9].*$
+UpdateCheckData: app/build.gradle.kts|versionCode\s=\s(\d+)|.|versionName\s=\s"([^"]+)"
+CurrentVersion: PLACEHOLDER
+CurrentVersionCode: 40
