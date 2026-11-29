@@ -4,6 +4,9 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Issue #22: Android 17 blocks LAN connections (the NAS, Wake-on-LAN) for apps targeting API 37 until the user
+         allows "Nearby devices" > local network. Asked for with an explanation first (ui/connection/LocalNetworkGate.kt). -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <!-- Phone alerts (v0.3): notifications, background checks, optional instant mode. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- 1.10.0: Android 16 Live Updates for progress notifications (scrub, resilver, replication, cloud sync, update). -->

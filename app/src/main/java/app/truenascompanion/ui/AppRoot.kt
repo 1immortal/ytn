@@ -216,6 +216,8 @@ fun AppRoot() {
 private fun AppContent(container: app.truenascompanion.AppContainer, list: List<app.truenascompanion.data.model.ServerConfig>, nav: NavHostController) {
     // First run: open the connection setup on top of the (empty) dashboard.
     LaunchedEffect(Unit) { if (list.isEmpty()) nav.navigate(Routes.edit()) }
+    // Issue #22: Android 17 needs the local network permission before the app can reach a NAS on the LAN.
+    app.truenascompanion.ui.connection.LocalNetworkGate(list) { container.repository.retryConnection() }
     // Notification taps, app shortcuts and tiles: switch to the right server, then open the screen the alert is about
     // (or Alerts), the sign-in dialog, or a quick action's confirmation.
     var quick by remember { mutableStateOf<app.truenascompanion.ui.quick.QuickRequest?>(null) }

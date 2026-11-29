@@ -127,6 +127,7 @@ class TrueNasApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        app.truenascompanion.data.net.LocalNetworkAccess.refresh(this) // issue #22: background checks get the hint too
         container = AppContainer(this)
         container.notifier.createChannels()
         // 1.7.1 (review P1-1): the widget job only exists while a widget is placed; no refresh on every process start.
