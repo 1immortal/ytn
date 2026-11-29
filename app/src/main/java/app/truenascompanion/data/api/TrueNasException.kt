@@ -86,6 +86,10 @@ fun mapNetworkError(t: Throwable, certificate: () -> CertificateInfo?): TrueNasE
                 "Check the address and port: TrueNAS's HTTPS port is usually 443.", t)
         chain.any { it is UnknownHostException } ->
             TrueNasException.Unreachable("Host not found. Check the address and that your phone is on the right network (or VPN).", t)
+        // Issue #22: without Android 17's local network permission, LAN connects just time out (or fail with EPERM).
+        app.truenascompanion.data.net.LocalNetworkAccess.missing &&
+            chain.any { it is SocketTimeoutException || it is ConnectException || it is NoRouteToHostException } ->
+            TrueNasException.Timeout("Connection timed out. ${app.truenascompanion.data.net.LocalNetworkAccess.HINT}")
         chain.any { it is ConnectException || it is NoRouteToHostException } ->
             TrueNasException.Unreachable("Could not connect to the server. Is it online and reachable on this port?", t)
         chain.any { it is SocketTimeoutException } -> TrueNasException.Timeout("Connection timed out.")

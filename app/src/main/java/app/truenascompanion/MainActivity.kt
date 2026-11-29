@@ -36,6 +36,7 @@ class MainActivity : FragmentActivity() {
     override fun onStart() {
         super.onStart()
         val c = (application as TrueNasApp).container
+        app.truenascompanion.data.net.LocalNetworkAccess.refresh(this)
         c.appLock.onForeground()
         c.repository.setForeground(true)
         c.wear.resend()
