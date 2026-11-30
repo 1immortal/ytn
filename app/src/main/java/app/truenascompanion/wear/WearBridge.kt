@@ -1,5 +1,6 @@
 package app.truenascompanion.wear
 
+import app.truenascompanion.util.LogSafe
 import android.content.Context
 import android.util.Log
 import androidx.core.content.edit
@@ -72,7 +73,7 @@ class WearBridge(private val context: Context, private val scope: CoroutineScope
                 if (next == before) return@withLock
                 prefs.edit { putString(KEY_STATUS, WearLink.encode(next).toString(Charsets.UTF_8)) }
                 runCatching { if (transport.watchReachable()) transport.put(WearLink.STATUS_PATH, WearLink.encode(next), urgent = next.alertCount != before.alertCount) }
-                    .onFailure { Log.i(TAG, "watch push skipped: ${it.message}") }
+                    .onFailure { Log.i(TAG, "watch push skipped: ${LogSafe.error(it)}") }
             }
         }
     }
@@ -91,7 +92,7 @@ class WearBridge(private val context: Context, private val scope: CoroutineScope
                 val s = current()
                 if (s.serverName == null) return@withLock
                 runCatching { if (transport.watchReachable()) transport.put(WearLink.STATUS_PATH, WearLink.encode(s), urgent = false) }
-                    .onFailure { Log.i(TAG, "watch resend skipped: ${it.message}") }
+                    .onFailure { Log.i(TAG, "watch resend skipped: ${LogSafe.error(it)}") }
             }
         }
     }

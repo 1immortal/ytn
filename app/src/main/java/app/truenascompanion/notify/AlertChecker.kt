@@ -1,5 +1,6 @@
 package app.truenascompanion.notify
 
+import app.truenascompanion.util.LogSafe
 import android.util.Log
 import app.truenascompanion.data.api.CertificatesApi
 import app.truenascompanion.data.api.Credentials
@@ -132,10 +133,10 @@ class AlertChecker(
             } catch (e: kotlin.coroutines.cancellation.CancellationException) {
                 throw e // 1.8.0: a cancelled check stops instead of reporting a network error
             } catch (e: Throwable) {
-                Log.i(TAG, "check ${server.name}: connect failed: ${e.message}")
+                Log.i(TAG, "check ${LogSafe.server(server)}: connect failed: ${LogSafe.error(e, server)}")
                 if (e.isNetwork()) {
                     // 1.10.0: "NAS unreachable for N min" rules count from the first failed check.
-                    runCatching { evaluateRules(server, null) }.onFailure { Log.i(TAG, "rules ${server.name}: ${it.message}") }
+                    runCatching { evaluateRules(server, null) }.onFailure { Log.i(TAG, "rules ${LogSafe.server(server)}: ${LogSafe.error(it, server)}") }
                     return@withLock CheckOutcome.NETWORK_ERROR
                 }
                 return@withLock CheckOutcome.FAILED
@@ -147,7 +148,7 @@ class AlertChecker(
             } catch (e: kotlin.coroutines.cancellation.CancellationException) {
                 throw e
             } catch (e: Throwable) {
-                Log.i(TAG, "check ${server.name}: ${e.message}")
+                Log.i(TAG, "check ${LogSafe.server(server)}: ${LogSafe.error(e, server)}")
                 if (e.isNetwork()) CheckOutcome.NETWORK_ERROR else CheckOutcome.FAILED
             } finally {
                 if (borrowed == null) {
@@ -197,16 +198,16 @@ class AlertChecker(
         notifier.withdraw(server, result.withdrawn)
         notifier.postAlerts(server, toNotify, byUuid)
         notifier.postCleared(server, result.cleared)
-        runCatching { checkCertificates(server, api, prefs, minute, day) }.onFailure { Log.i(TAG, "cert check ${server.name}: ${it.message}") }
-        runCatching { checkBackupReminder(server, prefs, minute, day) }.onFailure { Log.i(TAG, "backup reminder ${server.name}: ${it.message}") }
+        runCatching { checkCertificates(server, api, prefs, minute, day) }.onFailure { Log.i(TAG, "cert check ${LogSafe.server(server)}: ${LogSafe.error(it, server)}") }
+        runCatching { checkBackupReminder(server, prefs, minute, day) }.onFailure { Log.i(TAG, "backup reminder ${LogSafe.server(server)}: ${LogSafe.error(it, server)}") }
         // 1.10.0: phone rules, progress and the daily runway sample share one set of lazily loaded data.
         val data = app.truenascompanion.notify.rules.ApiRuleData(api)
-        runCatching { evaluateRules(server, data) }.onFailure { Log.i(TAG, "rules ${server.name}: ${it.message}") }
-        runCatching { refreshProgress(server, api, data) }.onFailure { Log.i(TAG, "progress ${server.name}: ${it.message}") }
-        runCatching { sampleRunway(server, data) }.onFailure { Log.i(TAG, "runway ${server.name}: ${it.message}") }
+        runCatching { evaluateRules(server, data) }.onFailure { Log.i(TAG, "rules ${LogSafe.server(server)}: ${LogSafe.error(it, server)}") }
+        runCatching { refreshProgress(server, api, data) }.onFailure { Log.i(TAG, "progress ${LogSafe.server(server)}: ${LogSafe.error(it, server)}") }
+        runCatching { sampleRunway(server, data) }.onFailure { Log.i(TAG, "runway ${LogSafe.server(server)}: ${LogSafe.error(it, server)}") }
         // 1.12.0: the watch's status (titles only), from this same check: no extra polling.
-        runCatching { afterCheck?.invoke(server, alerts, byUuid, data) }.onFailure { Log.i(TAG, "watch ${server.name}: ${it.message}") }
-        Log.d(TAG, "check ${server.name}: ${alerts.size} alerts, ${toNotify.size} new, baseline=${result.isBaseline}")
+        runCatching { afterCheck?.invoke(server, alerts, byUuid, data) }.onFailure { Log.i(TAG, "watch ${LogSafe.server(server)}: ${LogSafe.error(it, server)}") }
+        Log.d(TAG, "check ${LogSafe.server(server)}: ${alerts.size} alerts, ${toNotify.size} new, baseline=${result.isBaseline}")
     }
 
     /**
@@ -295,7 +296,7 @@ class AlertChecker(
     /** Instant alerts: refreshes the progress notifications over the live socket (only while something runs). */
     suspend fun refreshProgress(server: ServerConfig, api: TrueNasApi) = withContext(Dispatchers.IO) {
         runCatching { refreshProgress(server, api, app.truenascompanion.notify.rules.ApiRuleData(api)) }
-            .onFailure { Log.i(TAG, "progress ${server.name}: ${it.message}") }
+            .onFailure { Log.i(TAG, "progress ${LogSafe.server(server)}: ${LogSafe.error(it, server)}") }
         Unit
     }
 

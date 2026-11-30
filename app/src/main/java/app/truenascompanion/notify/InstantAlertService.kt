@@ -1,5 +1,6 @@
 package app.truenascompanion.notify
 
+import app.truenascompanion.util.LogSafe
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
@@ -194,7 +195,7 @@ class InstantAlertService : Service() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: RouteChanged) {
-                Log.d(TAG, "${server.name}: network changed, switching address")
+                Log.d(TAG, "${LogSafe.server(server)}: network changed, switching address")
                 api?.let { container.sharedConnections.withdraw(server.id, it); it.close() }
                 api = null
                 attempt = 0
@@ -205,7 +206,7 @@ class InstantAlertService : Service() {
                 withTimeoutOrNull(SIGN_IN_RETRY_MS) { checker.signedIn.filter { it == server.id }.first() }
                 continue
             } catch (e: Throwable) {
-                Log.i(TAG, "${server.name}: ${e.javaClass.simpleName}: ${e.message}")
+                Log.i(TAG, "${LogSafe.server(server)}: ${LogSafe.error(e, server)}")
             } finally {
                 api?.let { container.sharedConnections.withdraw(server.id, it); it.close() }
                 tunnelTarget?.let { t ->
