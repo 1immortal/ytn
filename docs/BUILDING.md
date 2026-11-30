@@ -5,18 +5,20 @@ Requirements: JDK 17+ (21 recommended) and the Android SDK with platform 37 (And
 ```bash
 git clone https://github.com/1immortal/ytn.git
 cd ytn
-./gradlew assembleDebug          # APK -> app/build/outputs/apk/debug/app-debug.apk
-./gradlew testDebugUnitTest      # unit tests
-./gradlew testDebugUnitTest -Pscreenshots --tests '*ScreenshotTest*'   # render UI previews (Robolectric + Roborazzi) to ./screenshots
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleFullDebug          # APK -> app/build/outputs/apk/full/debug/ (also named truenas-companion-debug.apk)
+./gradlew testFullDebugUnitTest      # unit tests (full / GitHub flavor)
+./gradlew testFullDebugUnitTest -Pscreenshots --tests '*ScreenshotTest*'   # render UI previews (Robolectric + Roborazzi) to ./screenshots
+adb install -r app/build/outputs/apk/full/debug/truenas-companion-debug.apk
 ```
+
+There are two phone product flavors under the `distribution` dimension: `full` (default, GitHub release: Wear OS Data Layer + in-app updater) and `fdroid` (store build: no Play services, no in-app updater). Both keep `applicationId` `app.truenascompanion`. `assembleDebug` / `assembleRelease` still work and build every flavor; prefer the flavor-specific tasks. The Wear module is not flavored.
 Or open the folder in **Android Studio** and press *Run*.
 
 Debug builds use the application id `app.truenascompanion.debug` (launcher label "YTN Preview") and are signed with the standard Android debug key. A release build needs your own signing config. The package ids stay `app.truenascompanion[.debug]` after the rename to YTN, so updates install in place.
 
 ## Continuous integration
 
-Every push to `main` runs `.github/workflows/android.yml`: it validates the Gradle wrapper, then runs `./gradlew assembleDebug testDebugUnitTest lintDebug` and uploads the debug APK and the test/lint reports as artifacts. CI builds are signed with the runner's own debug key, so they can't be installed over release APKs.
+Every push to `main` runs `.github/workflows/android.yml`: it validates the Gradle wrapper, then runs `./gradlew assembleFullDebug assembleFdroidRelease testFullDebugUnitTest lintFullDebug`, checks the F-Droid APK (`tools/check-fdroid-apk.sh`), and uploads the debug APK, the F-Droid APK and the test/lint reports. CI release builds are unsigned (no keystore on the runner); CI debug builds use the runner's debug key, so they can't be installed over release APKs.
 
 Supply-chain hygiene (1.8.0): every GitHub Action is pinned to a full commit SHA (the tag is kept as a comment), checkout doesn't keep the token (`persist-credentials: false`), the workflow only has `contents: read`, `gradle-wrapper.properties` carries `distributionSha256Sum` so the wrapper refuses a tampered Gradle download, and Dependabot (`.github/dependabot.yml`) proposes weekly updates for the actions and the Gradle dependencies. Since 1.8.1 the dependencies themselves are checksum-verified too (see [Dependency verification](#dependency-verification)); a Dependabot pull request fails CI until the checksums are regenerated.
 
@@ -28,12 +30,13 @@ Since 1.8.1 every dependency and plugin the build downloads is checked against a
 
 ```bash
 ./gradlew --write-verification-metadata sha256 \
-    assembleDebug assembleRelease assembleDebugAndroidTest testDebugUnitTest lintDebug -Pscreenshots
+    assembleFullDebug assembleFullRelease assembleFdroidDebug assembleFdroidRelease \
+    assembleFullDebugAndroidTest testFullDebugUnitTest lintFullDebug lintFdroidDebug -Pscreenshots
 git diff gradle/verification-metadata.xml   # only the new/changed versions should appear
 ```
 
 - The command adds entries and keeps existing ones. Old versions you no longer use stay in the file; that's harmless, but you can delete the file and run the command again for a clean list. Run it once with an empty Gradle cache (`GRADLE_USER_HOME=$(mktemp -d)`, plus any init scripts you use) before relying on it: a fresh download fetches a few extra metadata files (BOMs, `.module` files) that a warm cache never asks for, and CI always starts fresh.
-- `assembleRelease` needs a signing config; without one, leave it out (it resolves the same libraries as `assembleDebug`).
+- `assembleFullRelease` / `assembleFdroidRelease` need a signing config; without one, leave them out (they resolve the same libraries as the debug tasks of that flavor). After adding or removing a flavor-only dependency, include both flavors.
 - `aapt2` comes as a separate jar per operating system. Gradle records only the one for your machine, so the file also lists the macOS and Windows jars of the current version, taken from Google Maven. After an Android Gradle Plugin update, add them again (`https://dl.google.com/dl/android/maven2/com/android/tools/build/aapt2/<version>/aapt2-<version>-{osx,windows}.jar`, `sha256sum` each).
 - Sources and javadoc jars (downloaded by IDEs) are trusted without checksums; they never end up in the APK.
 - Robolectric downloads its Android framework jars (`android-all-instrumented`) itself at test time, outside Gradle, so they aren't in this file.
@@ -61,9 +64,9 @@ h.ThreadingHTTPServer(("0.0.0.0", 8080), H).serve_forever()' &
 # cli.conf: [Interface] PrivateKey/Address 10.99.0.2/24, [Peer] host public key, AllowedIPs 0.0.0.0/0, Endpoint 10.0.2.2:51820
 # bad.conf: the same with an endpoint port nothing listens on
 
-./gradlew assembleDebug assembleDebugAndroidTest
-adb install -r -t app/build/outputs/apk/debug/app-debug.apk
-adb install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+./gradlew assembleFullDebug assembleFullDebugAndroidTest
+adb install -r -t app/build/outputs/apk/full/debug/*.apk
+adb install -r -t app/build/outputs/apk/androidTest/full/debug/*.apk
 adb shell appops set app.truenascompanion.debug ACTIVATE_VPN allow   # pre-grant the VPN consent
 adb shell am instrument -w -e wgConf $(base64 -w0 cli.conf) -e badConf $(base64 -w0 bad.conf) \
   -e nasIp 192.168.77.10 -e otherIp 192.168.77.11 -e port 8080 -e tunnelIp 10.99.0.2 \
@@ -85,12 +88,14 @@ Phone and watch find each other through `@array/android_wear_capabilities` (`ytn
 
 ```
 aapt2=$ANDROID_HOME/build-tools/<version>/aapt2
-$aapt2 dump resources app/build/outputs/apk/release/app-release.apk | grep -A2 android_wear_capabilities   # [ytn_phone]
+$aapt2 dump resources app/build/outputs/apk/full/release/truenas-companion-release.apk | grep -A2 android_wear_capabilities   # [ytn_phone]
 $aapt2 dump resources wear/build/outputs/apk/release/wear-release.apk | grep -A2 android_wear_capabilities  # [ytn_watch]
 ```
+
+The F-Droid flavor is checked with `tools/check-fdroid-apk.sh` (no Play services, no `REQUEST_INSTALL_PACKAGES`, and no `0x504B4453` dependency-metadata block on a signed APK). After `assembleFullRelease assembleFdroidRelease` (and the Wear release), `tools/name-release-apks.sh` copies each APK to the published asset name if Gradle has not already done so. Attach `truenas-companion-fdroid.apk` and its `.sha256` next to the existing three assets. See [docs/fdroid/README.md](fdroid/README.md).
 
 No output means R8 removed the array, and the watch will say *Not set up* (issue #12).
 
 ## Release signing
 
-Release builds look for `/home/box/secure/keystore.properties` (or pass `-PkeystoreProperties=/path/to/keystore.properties`) with `storeFile`, `storePassword`, `keyAlias`, `keyPassword`. The keystore itself must never be committed. Without that file, `assembleRelease` is unsigned; `assembleDebug` always uses the Android debug key (`applicationId` suffix `.debug`).
+Release builds look for `/home/box/secure/keystore.properties` (or pass `-PkeystoreProperties=/path/to/keystore.properties`) with `storeFile`, `storePassword`, `keyAlias`, `keyPassword`. The keystore itself must never be committed. Without that file, release builds are unsigned; debug builds always use the Android debug key (`applicationId` suffix `.debug`).

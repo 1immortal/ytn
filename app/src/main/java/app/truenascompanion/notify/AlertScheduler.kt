@@ -1,5 +1,6 @@
 package app.truenascompanion.notify
 
+import app.truenascompanion.util.LogSafe
 import android.app.ForegroundServiceStartNotAllowedException
 import android.content.Context
 import android.content.Intent
@@ -77,7 +78,7 @@ object AlertScheduler {
             ContextCompat.startForegroundService(context, Intent(context, InstantAlertService::class.java))
         } catch (e: IllegalStateException) {
             // Android 12+: not allowed while the app is in the background (the periodic check still runs).
-            if (Build.VERSION.SDK_INT >= 31 && e is ForegroundServiceStartNotAllowedException) Log.i(TAG, "instant service start deferred: ${e.message}")
+            if (Build.VERSION.SDK_INT >= 31 && e is ForegroundServiceStartNotAllowedException) Log.i(TAG, "instant service start deferred: ${LogSafe.error(e)}")
             else Log.w(TAG, "instant service start failed", e)
         } catch (e: SecurityException) {
             Log.w(TAG, "instant service start failed", e)

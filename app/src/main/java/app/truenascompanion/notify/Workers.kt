@@ -1,5 +1,6 @@
 package app.truenascompanion.notify
 
+import app.truenascompanion.util.LogSafe
 import app.truenascompanion.data.repository.sessionTtlSeconds
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -143,7 +144,7 @@ class SessionKeepAliveWorker(context: Context, params: WorkerParameters) : Corou
                 throw e
             } catch (e: Exception) {
                 // Network trouble keeps the tokens (see SessionTokenManager); the next run tries again.
-                android.util.Log.i("SessionKeepAlive", "renewal for ${server.id} skipped: ${e.javaClass.simpleName}")
+                android.util.Log.i("SessionKeepAlive", "renewal for ${LogSafe.server(server)} skipped: ${e.javaClass.simpleName}")
             } finally {
                 kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
                     container.routes.release(target, app.truenascompanion.data.vpn.TunnelHolder.CHECK)

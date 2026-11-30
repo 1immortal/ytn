@@ -175,8 +175,10 @@ class V141SystemHubTest {
         val page = appRoot.indexOf("pushed(Routes.SYSTEM_PAGE")
         assertTrue(overlay in 0 until page)
         assertTrue(appRoot.contains("val showBar = Tab.entries.any { it.route == route }"))
-        val worker = File(root, "data/update/UpdateWorker.kt").readText()
-        assertTrue(worker.contains("SystemPage.ARG_APP_UPDATE"))
+        val worker = File("src/full/java/app/truenascompanion/data/update/UpdateWorker.kt").takeIf { it.exists() }
+            ?: File("app/src/full/java/app/truenascompanion/data/update/UpdateWorker.kt")
+        val workerText = worker.readText()
+        assertTrue(workerText.contains("SystemPage.ARG_APP_UPDATE"))
     }
 
     @Test fun powerNeedsAConnection() {

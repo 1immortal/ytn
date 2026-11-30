@@ -1,0 +1,1 @@
+F-Droid build: a store flavor without Google Play services or the in-app GitHub updater (updates come from the store). The GitHub release still includes the Wear OS companion and in-app updates. No other feature changes.

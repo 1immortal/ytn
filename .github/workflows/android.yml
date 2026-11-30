@@ -36,13 +36,27 @@ jobs:
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
 
       - name: Build debug APK, run unit tests and lint
-        run: ./gradlew assembleDebug testDebugUnitTest lintDebug --stacktrace
+        run: ./gradlew assembleFullDebug assembleFdroidRelease testFullDebugUnitTest lintFullDebug --stacktrace
+
+      # The phone tasks above are flavored, so they don't reach the unflavored Wear OS app and :wearlink.
+      - name: Build, test and lint the Wear OS app
+        run: ./gradlew :wear:assembleDebug :wear:testDebugUnitTest :wear:lintDebug :wearlink:testDebugUnitTest --stacktrace
+
+      - name: Check the F-Droid release APK
+        run: tools/check-fdroid-apk.sh app/build/outputs/apk/fdroid/release/*.apk
 
       - name: Upload debug APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: ytn-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/full/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload F-Droid APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ytn-fdroid-apk
+          path: app/build/outputs/apk/fdroid/release/*.apk
           if-no-files-found: error
 
       - name: Upload reports
@@ -53,4 +67,7 @@ jobs:
           path: |
             app/build/reports/
             app/build/test-results/
+            wear/build/reports/
+            wear/build/test-results/
+            wearlink/build/test-results/
           if-no-files-found: ignore

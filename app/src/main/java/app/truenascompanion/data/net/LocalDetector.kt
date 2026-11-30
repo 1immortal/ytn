@@ -8,6 +8,10 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
+import okhttp3.Authenticator
+import okhttp3.CookieJar
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.security.cert.X509Certificate
@@ -67,20 +71,48 @@ object LocalDetector {
         pick(hits, candidates)?.let { Found(it.url(host), it.scheme == "https") }
     }
 
+    /** Redirects followed per probe (an old web UI sends "/" to "/ui/"). */
+    const val MAX_REDIRECTS = 3
+
+    /**
+     * A redirect is followed only to the same scheme, host and port (pure, unit tested). Detection trusts any
+     * certificate, so it must never be steered to some other machine.
+     */
+    fun sameOrigin(from: HttpUrl, to: HttpUrl): Boolean =
+        from.scheme == to.scheme && from.host.equals(to.host, ignoreCase = true) && from.port == to.port
+
     private fun isTrueNas(client: OkHttpClient, base: String): Boolean {
         for (path in listOf("/api/versions", "/")) {
-            val body = runCatching {
-                client.newCall(Request.Builder().url(base + path).get().build()).execute().use { r ->
-                    // An http port that redirects to https isn't an http hit (the https candidate is found on its own).
-                    if (!r.isSuccessful || r.request.url.scheme != base.substringBefore(':')) null else r.body.source().let { src -> src.request(64 * 1024); src.buffer.snapshot().utf8() }
-                }
-            }.getOrNull() ?: if (path == "/api/versions") continue else return false
+            val body = runCatching { fetch(client, base + path) }.getOrNull() ?: if (path == "/api/versions") continue else return false
             if (looksLikeTrueNas(path, body)) return true
         }
         return false
     }
 
-    /** Short timeouts; accepts self-signed certificates for detection only (no credentials are ever sent here). */
+    /** GET with same-origin redirects only; the first 64 KiB of a successful answer, else null. */
+    private fun fetch(client: OkHttpClient, start: String): String? {
+        val origin = start.toHttpUrlOrNull() ?: return null
+        var url = origin
+        repeat(MAX_REDIRECTS + 1) {
+            client.newCall(Request.Builder().url(url).get().build()).execute().use { r ->
+                if (r.isRedirect) {
+                    val next = r.header("Location")?.let { url.resolve(it) } ?: return null
+                    // An http port that redirects to https isn't an http hit (the https candidate is found on its own).
+                    if (!sameOrigin(origin, next)) return null
+                    url = next
+                } else {
+                    if (!r.isSuccessful) return null
+                    return r.body.source().let { src -> src.request(64 * 1024); src.buffer.snapshot().utf8() }
+                }
+            }
+        }
+        return null
+    }
+
+    /**
+     * Short timeouts; accepts self-signed certificates for detection only. No credentials are ever sent here: no
+     * cookies, no authenticators, plain GETs without headers, and redirects only within the same origin ([fetch]).
+     */
     fun detectionClient(): OkHttpClient {
         val trustAll = object : X509TrustManager {
             override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) = Unit
@@ -92,8 +124,11 @@ object LocalDetector {
             .connectTimeout(1500, TimeUnit.MILLISECONDS)
             .readTimeout(2500, TimeUnit.MILLISECONDS)
             .callTimeout(4, TimeUnit.SECONDS)
-            .followRedirects(true)
-            .followSslRedirects(true)
+            .followRedirects(false)
+            .followSslRedirects(false)
+            .cookieJar(CookieJar.NO_COOKIES)
+            .authenticator(Authenticator.NONE)
+            .proxyAuthenticator(Authenticator.NONE)
             .retryOnConnectionFailure(false)
             .sslSocketFactory(ssl.socketFactory, trustAll)
             .hostnameVerifier { _, _ -> true }

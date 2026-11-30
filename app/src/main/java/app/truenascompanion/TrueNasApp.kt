@@ -26,7 +26,6 @@ import app.truenascompanion.notify.AlertScheduler
 import app.truenascompanion.notify.BackgroundConnector
 import app.truenascompanion.notify.SessionKeepAliveWorker
 import app.truenascompanion.data.update.UpdateCenter
-import app.truenascompanion.data.update.UpdateCheckWorker
 import app.truenascompanion.widget.WidgetRefreshWorker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -134,14 +133,11 @@ class TrueNasApp : Application() {
         // 1.8.0 (code review): WorkManager calls run off the main thread so cold start isn't blocked by its database.
         container.appScope.launch {
             WidgetRefreshWorker.sync(this@TrueNasApp)
-            UpdateCheckWorker.createChannel(this@TrueNasApp)
             // 1.8.0 (security review): NAS files opened with "Open with" don't stay in the cache across app starts.
             app.truenascompanion.data.files.FilePolicy.clearOpenWithCache(this@TrueNasApp)
         }
         container.startWear()
-        container.appScope.launch {
-            container.settings.autoUpdateCheck.collect { UpdateCheckWorker.sync(this@TrueNasApp, it) }
-        }
+        DistributionHooks.onAppStart(this, container)
         container.appScope.launch {
             container.settings.lockSettings.collect {
                 container.appLock.onSettingsLoaded(it)

@@ -22,6 +22,8 @@ dependencyResolutionManagement {
 rootProject.name = "TrueNASCompanion"
 include(":app")
 include(":wearlink")
-include(":wear")
+// The Wear OS app needs Google Play services. The F-Droid recipe deletes wear/ before building, so only include it
+// when it is there.
+if (file("wear").exists()) include(":wear")
 include(":terminal")
 project(":terminal").projectDir = file("third_party/termux-terminal")
