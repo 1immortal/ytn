@@ -26,10 +26,13 @@ Builds:
   - versionName: PLACEHOLDER
     versionCode: 40
     commit: vPLACEHOLDER
+    subdir: app
     sudo:
       - apt-get update
       - apt-get install -y openjdk-21-jdk-headless
       - update-alternatives --auto java
+    rm:
+      - wear
     gradle:
       - fdroid
 

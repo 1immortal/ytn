@@ -2,7 +2,7 @@
 
 This is a checklist, not a submission. Do not file an inclusion request until a release that contains the `fdroid` flavor has been tagged and `truenas-companion-fdroid.apk` (plus a `.sha256` file) is attached to the GitHub release.
 
-The official F-Droid inclusion policy also asks for about three months of active development, unless the app already has proven users. YTN's first public commit is 25 September 2026, so the earliest straightforward date is around 25 December 2026. IzzyOnDroid does not have that rule.
+**Three-month rule.** The official [Inclusion Policy](https://f-droid.org/docs/Inclusion_Policy/) (Quality Control, item 6) says an app "should have been actively developed for at least 3 months", unless it "has been proven to have some users", its author already maintains other apps on F-Droid, or it is made for an event. YTN's first public commit is 25 September 2026, so the straightforward date is around 25 December 2026. Before that, the request can point to the "proven users" exception: GitHub release downloads and the user-reported issues on this repository.
 
 ## What the two phone builds are
 
@@ -25,21 +25,23 @@ Both use the same application id (`app.truenascompanion`) and the same signing k
 
 ## Recommended order
 
-### 1. IzzyOnDroid first
+### 1. Official F-Droid first
 
-Faster review, and they publish the developer-signed APK from the GitHub release (they do not rebuild).
+F-Droid builds the `fdroid` flavor from source and, because the build is reproducible, can publish it with the developer signature.
 
-- Policy: <https://izzyondroid.org/docs/general/AppInclusionPolicy/>
+- Policy and process: [Inclusion Policy](https://f-droid.org/docs/Inclusion_Policy/), [Submitting to F-Droid Quick Start](https://f-droid.org/docs/Submitting_to_F-Droid_Quick_Start_Guide/), [Build Metadata Reference](https://f-droid.org/docs/Build_Metadata_Reference/), [Reproducible Builds](https://f-droid.org/docs/Reproducible_Builds/).
+- Fork <https://gitlab.com/fdroid/fdroiddata>, copy `docs/fdroid/app.truenascompanion.yml` to `metadata/app.truenascompanion.yml`, and set `versionName`, `versionCode` and `commit` to the first tag that includes this flavor. Leave `subdir: app`, `rm: [wear]` and `gradle: [fdroid]` as they are.
+- `rm: [wear]` deletes the Wear OS module before the build and before F-Droid's source scanner runs (it needs Google Play services). `settings.gradle.kts` only includes `:wear` when the folder exists, so nothing else has to be patched.
+- `Binaries` plus `AllowedAPKSigningKeys` ask F-Droid to rebuild the `fdroid` flavor and reuse the developer signature if the bytes match. The GitHub asset they compare must be `truenas-companion-fdroid.apk`, not the full APK.
+- After the metadata merge, the app typically appears in the main repository in 24–48 hours. The first review itself is volunteer-paced and can take weeks.
+
+### 2. IzzyOnDroid (optional, later)
+
+IzzyOnDroid publishes the developer-signed APK from the GitHub release (it does not rebuild) and has no three-month rule. Its [App Inclusion Policy](https://izzyondroid.org/docs/general/AppInclusionPolicy/) has rules of its own beyond F-Droid's, so read the current version before asking.
+
 - Open an **App Inclusion Request** (use the issue template) at <https://codeberg.org/IzzyOnDroid/repodata/issues>
 - Point them at the `truenas-companion-fdroid.apk` asset, not the full GitHub APK.
 - Fastlane metadata must already be in this repo.
-
-### 2. Official F-Droid
-
-- Policy and process: [Inclusion Policy](https://f-droid.org/docs/Inclusion_Policy/), [Submitting to F-Droid Quick Start](https://f-droid.org/docs/Submitting_to_F-Droid_Quick_Start_Guide/), [Build Metadata Reference](https://f-droid.org/docs/Build_Metadata_Reference/), [Reproducible Builds](https://f-droid.org/docs/Reproducible_Builds/).
-- Fork <https://gitlab.com/fdroid/fdroiddata>, copy `docs/fdroid/app.truenascompanion.yml` to `metadata/app.truenascompanion.yml`, and set `versionName`, `versionCode` and `commit` to the first tag that includes this flavor (leave `gradle: [fdroid]` as it is).
-- `Binaries` plus `AllowedAPKSigningKeys` ask F-Droid to rebuild the `fdroid` flavor and reuse the developer signature if the bytes match. The GitHub asset they compare must be `truenas-companion-fdroid.apk`, not the full APK.
-- After the metadata merge, the app typically appears in the main repository in 24–48 hours. The first review itself is volunteer-paced and can take weeks.
 
 Do not submit the `full` APK to either store: it contains `com.google.android.gms:play-services-wearable`.
 

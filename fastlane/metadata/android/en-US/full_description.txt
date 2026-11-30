@@ -9,9 +9,10 @@ What you can do:
 • Manage apps, VMs and containers: install and update apps, read logs, start and stop VMs, open a terminal.
 • Everyday chores: services, scheduled tasks, users and groups, certificates, updates, reboot and shut down.
 • Home and away: uses your home address on Wi-Fi and your remote address everywhere else, with an optional built-in WireGuard tunnel or Tailscale so your NAS doesn't have to be open to the internet.
+• Secure sign-in: username and password with two-factor codes, or an API key. A self-signed certificate only needs its fingerprint confirmed once, with no certificate to install on the phone. Credentials are encrypted on the device, and an optional app lock asks for your fingerprint, face or screen lock.
 • Wake-on-LAN from the app, a Quick Settings tile or automation.
 • Phones, tablets and foldables, with two-pane layouts on big screens.
 
 YTN is an independent project, not affiliated with or endorsed by iXsystems. TrueNAS is a trademark of iXsystems, Inc.
 
-The F-Droid build of YTN does not include the Wear OS companion (that needs Google Play services) or the in-app GitHub updater. Updates come from this store. The Wear OS app remains available from the project's GitHub releases, to be used with the GitHub phone build.
+This build does not include the Wear OS companion (it needs Google Play services) or the in-app GitHub updater. Updates come from this store.
