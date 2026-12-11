@@ -38,7 +38,7 @@ import app.truenascompanion.ui.components.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import app.truenascompanion.ui.components.TopAppBar
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import app.truenascompanion.ui.components.PullRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -123,7 +123,7 @@ fun CatalogScreen(onBack: () -> Unit, onOpen: (CatalogApp) -> Unit) {
             )
         },
     ) { padding ->
-        PullToRefreshBox(isRefreshing = ui.refreshing, onRefresh = { vm.load(true) }, modifier = Modifier.padding(padding).fillMaxSize()) {
+        PullRefreshBox(isRefreshing = ui.refreshing, onRefresh = { vm.load(true) }, modifier = Modifier.padding(padding).fillMaxSize()) {
             CatalogContent(ui, onQuery = vm::query, onCategory = vm::category, onOpen = onOpen, onRetry = { vm.load(true) })
         }
     }

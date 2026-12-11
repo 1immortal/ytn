@@ -3,6 +3,7 @@ package app.truenascompanion.ui.system
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.VpnKey
 import androidx.compose.material.icons.rounded.Dns
 import androidx.activity.compose.BackHandler
@@ -119,6 +120,8 @@ class SystemViewModel(private val c: AppContainer) : ViewModel() {
 
     fun setTheme(mode: ThemeMode) = viewModelScope.launch { c.settings.setThemeMode(mode) }
     fun setDynamic(on: Boolean) = viewModelScope.launch { c.settings.setDynamicColor(on) }
+    val rememberLastScreen = c.settings.rememberLastScreen.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+    fun setRememberLastScreen(on: Boolean) = viewModelScope.launch { c.settings.setRememberLastScreen(on) }
     fun setConnectionGiveUp(ms: Long) = viewModelScope.launch { c.settings.setConnectionGiveUpMs(ms) }
 }
 
@@ -405,7 +408,14 @@ fun SystemPageScreen(page: SystemPage, onBack: () -> Unit, onEditServer: (String
                     item { SectionTitle("Retry timeout") }
                     item { ConnectionTimeoutSection(giveUpMs = giveUpMs, onSelect = vm::setConnectionGiveUp) }
                 }
-                SystemPage.APPEARANCE -> item { AppearanceSection(appearance, onTheme = vm::setTheme, onDynamic = vm::setDynamic) }
+                SystemPage.APPEARANCE -> {
+                    item { AppearanceSection(appearance, onTheme = vm::setTheme, onDynamic = vm::setDynamic) }
+                    item { SectionTitle("When you open YTN") }
+                    item {
+                        val remember by vm.rememberLastScreen.collectAsStateWithLifecycle()
+                        StartScreenSection(rememberLastScreen = remember, onRememberLastScreen = vm::setRememberLastScreen)
+                    }
+                }
                 SystemPage.ABOUT -> item {
                     AboutSection(
                         versionName = BuildConfigInfo.versionName(context),
@@ -466,6 +476,19 @@ fun AppearanceSection(appearance: AppearanceSettings, onTheme: (ThemeMode) -> Un
         }
         Spacer(Modifier.height(12.dp))
         SettingRow(Icons.Rounded.Palette, "Dynamic color", "Use your wallpaper colors instead of the YTN theme (Android 12+)", checked = appearance.dynamicColor, onCheckedChange = onDynamic)
+    }
+}
+
+/** 1.13.0: open on Home with fresh data (default) or on the screen you left. */
+@Composable
+fun StartScreenSection(rememberLastScreen: Boolean, onRememberLastScreen: (Boolean) -> Unit) {
+    ElevatedSection {
+        SettingRow(
+            Icons.Rounded.History, "Remember last screen",
+            if (rememberLastScreen) "Reopens on the screen you left. Coming back after a while still refreshes it."
+            else "Off: YTN opens on Home with fresh data. Coming back after a while refreshes the screen you're on.",
+            checked = rememberLastScreen, onCheckedChange = onRememberLastScreen,
+        )
     }
 }
 

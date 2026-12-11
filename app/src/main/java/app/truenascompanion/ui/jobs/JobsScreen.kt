@@ -94,6 +94,7 @@ fun JobInfo.title(): String {
         "app.delete" -> "Delete ${arg ?: "app"}"
         "app.update" -> "Update ${arg ?: "app"} settings"
         "app.rollback" -> "Roll back ${arg ?: "app"}"
+        "app.upgrade_bulk" -> "Upgrade apps" // TrueNAS 27 web UI's "upgrade all"
         "vm.stop" -> "Shut down VM"
         "vm.restart" -> "Restart VM"
         "virt.instance.start" -> "Start ${arg ?: "container"}"

@@ -157,6 +157,7 @@ object WebSocketAuth {
             )
         }
         "AUTH_ERR" -> TrueNasException.PasswordRejected()
+        "DENIED" -> TrueNasException.AuthFailed(API_ACCESS_DENIED_MESSAGE)
         else -> TrueNasException.AuthFailed("Unexpected sign-in response from TrueNAS: ${res.responseType() ?: res.toString().take(80)}")
     }
 }

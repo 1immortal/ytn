@@ -138,3 +138,11 @@ const val API_KEY_REJECTED_MESSAGE =
         "when you use https:// but a reverse proxy (for example Nginx Proxy Manager) forwards to TrueNAS over plain " +
         "http. Fix: set the proxy's upstream to https://<truenas>:443, then reset the key in TrueNAS " +
         "(My API Keys › Edit › Reset). Or switch this server to \"Password\" sign-in."
+
+/**
+ * TrueNAS 27 answers `DENIED` (instead of a generic `AUTH_ERR`) when the password or key is right but the account
+ * isn't allowed to use the API / web UI (no privilege with web UI access).
+ */
+const val API_ACCESS_DENIED_MESSAGE =
+    "TrueNAS accepted the sign-in, but this account isn't allowed to use the TrueNAS API. In TrueNAS, open " +
+        "Credentials › Users, edit the user and give it a role with web UI access (for example Full Admin), then try again."

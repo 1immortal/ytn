@@ -19,7 +19,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -173,7 +172,7 @@ fun <T> ScreenScaffold(
             header?.invoke()
             val rest = Modifier.weight(1f).fillMaxSize()
             if (onRefresh != null) {
-                PullToRefreshBox(isRefreshing = refreshing, onRefresh = onRefresh, modifier = rest) { body() }
+                PullRefreshBox(isRefreshing = refreshing, onRefresh = onRefresh, modifier = rest) { body() }
             } else {
                 Box(rest) { body() }
             }

@@ -16,7 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import app.truenascompanion.ui.components.PullRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -79,7 +79,7 @@ fun CertificatesScreen(onBack: () -> Unit, onReviewServer: (String) -> Unit, hig
             if (state is UiState.Success && busy == null) AddCertButton(onImport = { action = CertAction.Import }, onAcme = { vm.loadAcmeOptions(); action = CertAction.Acme })
         },
     ) { padding ->
-        PullToRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh() }, modifier = Modifier.padding(padding).fillMaxSize()) {
+        PullRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh() }, modifier = Modifier.padding(padding).fillMaxSize()) {
             StateContent(state, onRetry = { vm.refresh() }, skeletonCount = 5, skeletonHeight = 110.dp) { data ->
                     CertificatesContent(data, now, warnDays, tab, onTab = { tab = it }, busy = busy, highlight = highlight, onAction = { action = it })
             }

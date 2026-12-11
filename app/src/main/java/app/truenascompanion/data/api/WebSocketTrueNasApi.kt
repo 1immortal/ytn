@@ -72,12 +72,12 @@ class WebSocketTrueNasApi internal constructor(private val rpc: JsonRpcClient) :
         }
 
         private suspend fun login(rpc: JsonRpcClient, server: ServerConfig, apiKey: String) {
-            // 25.04 / 25.10: auth.login_with_api_key(api_key) -> Boolean. Deprecated, removed in v27.
+            // 25.04 / 25.10 / 27: auth.login_with_api_key(api_key) -> Boolean. Deprecated in 27, removed in 28.
             val ok = try {
                 rpc.call("auth.login_with_api_key", params(p(apiKey))).prim()?.booleanOrNull ?: false
             } catch (e: Throwable) {
                 if (!e.isMethodMissing()) throw e
-                // v27+: auth.login_ex({"mechanism": "API_KEY_PLAIN", "username": ..., "api_key": ...})
+                // 28+: auth.login_ex({"mechanism": "API_KEY_PLAIN", "username": ..., "api_key": ...})
                 val res = rpc.call("auth.login_ex", params(buildJsonObject {
                     put("mechanism", "API_KEY_PLAIN")
                     put("username", server.username.ifBlank { "truenas_admin" })
@@ -87,6 +87,7 @@ class WebSocketTrueNasApi internal constructor(private val rpc: JsonRpcClient) :
                     "SUCCESS" -> true
                     "OTP_REQUIRED" -> throw TrueNasException.AuthFailed("This account requires a one-time password, which API key login does not support.")
                     "EXPIRED" -> throw TrueNasException.AuthFailed("This API key has expired. Create a new one in TrueNAS.")
+                    "DENIED" -> throw TrueNasException.AuthFailed(API_ACCESS_DENIED_MESSAGE)
                     else -> false
                 }
             }
@@ -463,8 +464,7 @@ class WebSocketTrueNasApi internal constructor(private val rpc: JsonRpcClient) :
         return res?.str("uri")
     }
 
-    override suspend fun nicAttachChoices(): List<String> =
-        call("vm.device.nic_attach_choices").obj()?.keys?.sorted() ?: emptyList()
+    override suspend fun nicAttachChoices(): List<String> = Parsers.nicAttachChoices(call("vm.device.nic_attach_choices").obj())
 
     override suspend fun listDir(path: String): List<app.truenascompanion.data.model.FsEntry> =
         call("filesystem.listdir", p(path), JsonArray(emptyList()), buildJsonObject { put("order_by", JsonArray(listOf(JsonPrimitive("name")))) })

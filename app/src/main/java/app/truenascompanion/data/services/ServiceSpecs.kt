@@ -9,7 +9,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 
 /**
- * Settings editors of the common services, using the fields that exist in TrueNAS 25.10
+ * Settings editors of the common services, using the fields that exist in TrueNAS 25.10 (and 27, see
+ * [ServiceField.onlyIfReported] for the few that differ)
  * (`api/v25_10_0/{ssh,smb,nfs,ups,snmp,ftp}.py`). Read-only fields (host keys, server SID, status flags) are left out.
  */
 object ServiceSpecs {
@@ -56,7 +57,12 @@ object ServiceSpecs {
             Option("DEFAULT", "Default (negotiate)"), Option("NEGOTIATE", "Negotiate (if the client asks)"),
             Option("DESIRED", "Desired (when supported)"), Option("REQUIRED", "Required (clients without it can't connect)"))), section = "Access"),
         ServiceField("bindip", "Listen on IP addresses", FieldKind.MultiPick(), "None selected: all addresses", section = "Access", choicesKey = "smb.bindip"),
-        ServiceField("enable_smb1", "Enable SMB1", FieldKind.Toggle, "Outdated and insecure; only for very old devices", section = "Advanced", advanced = true),
+        // 25.04–25.10: an SMB1 switch. TrueNAS 27 replaced it with a minimum protocol (SMB1 / SMB2 / SMB3).
+        ServiceField("enable_smb1", "Enable SMB1", FieldKind.Toggle, "Outdated and insecure; only for very old devices", section = "Advanced", advanced = true, onlyIfReported = true),
+        ServiceField("minimum_protocol", "Oldest SMB version allowed", FieldKind.Pick(listOf(
+            Option("SMB1", "SMB1 (outdated and insecure; only for very old devices)"), Option("SMB2", "SMB2 (default)"),
+            Option("SMB3", "SMB3 (modern clients only; some printers and TVs can't connect)"))),
+            section = "Advanced", advanced = true, onlyIfReported = true),
         ServiceField("ntlmv1_auth", "Allow NTLMv1 authentication", FieldKind.Toggle, "Very insecure; avoid unless you must", section = "Advanced", advanced = true),
         ServiceField("localmaster", "Local master browser", FieldKind.Toggle, section = "Advanced", advanced = true),
         ServiceField("unixcharset", "Unix character set", FieldKind.Pick(), "Only change if file names aren't UTF-8", section = "Advanced", advanced = true, choicesKey = "smb.unixcharset"),

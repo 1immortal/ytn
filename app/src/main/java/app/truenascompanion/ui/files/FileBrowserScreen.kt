@@ -94,7 +94,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import app.truenascompanion.ui.components.TopAppBar
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import app.truenascompanion.ui.components.PullRefreshBox
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -352,7 +352,7 @@ fun FileBrowserContent(
             if (!ui.atRoot) SortRow(ui, actions.onSort)
             ui.transfer?.let { TransferCard(it, cancelTransfer) }
             Box(Modifier.weight(1f)) {
-                PullToRefreshBox(isRefreshing = false, onRefresh = actions.onRefresh, modifier = Modifier.fillMaxSize()) {
+                PullRefreshBox(isRefreshing = false, onRefresh = actions.onRefresh, modifier = Modifier.fillMaxSize()) {
                     when {
                         ui.loading -> SkeletonList(6, 64.dp)
                         ui.error != null && ui.entries.isEmpty() -> ScrollableErrorState(ui.error) { actions.onRefresh() }
