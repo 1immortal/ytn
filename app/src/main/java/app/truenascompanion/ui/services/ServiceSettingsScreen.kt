@@ -98,7 +98,9 @@ import kotlinx.serialization.json.JsonPrimitive
 data class ServiceSettingsData(val original: JsonObject, val choices: Map<String, List<Option>>, val service: ServiceInfo?)
 
 class ServiceSettingsViewModel(private val c: AppContainer, val kind: ServiceKind) : ViewModel() {
-    val fields = ServiceForms.fields(kind)
+    /** The editor's fields; after loading, only those this TrueNAS version has (see [ServiceField.onlyIfReported]). */
+    var fields: List<ServiceField> = ServiceForms.fields(kind)
+        private set
     private val _state = MutableStateFlow<UiState<ServiceSettingsData>>(UiState.Loading)
     val state = _state.asStateFlow()
     private val _draft = MutableStateFlow<Draft>(emptyMap())
@@ -127,6 +129,7 @@ class ServiceSettingsViewModel(private val c: AppContainer, val kind: ServiceKin
                     ServiceSettingsData(a.config(kind), choices.await(), svc.await())
                 }
             }
+            fields = ServiceForms.fields(kind, data.original)
             _draft.value = ServiceForms.toDraft(fields, data.original)
             _serverErrors.value = emptyMap(); _generalError.value = null
             _state.value = UiState.Success(data)

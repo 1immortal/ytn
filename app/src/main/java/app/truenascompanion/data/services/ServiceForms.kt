@@ -56,6 +56,11 @@ data class ServiceField(
     val clearWhenHidden: JsonElement? = null,
     /** Cross-field or format check on the draft; returns a message or null. */
     val check: ((Draft) -> String?)? = null,
+    /**
+     * Only shown (and sent) when the NAS's `<service>.config` has this key: for settings that exist in some TrueNAS
+     * versions only, e.g. SMB's `enable_smb1` (25.04–25.10), replaced by `minimum_protocol` in 27.
+     */
+    val onlyIfReported: Boolean = false,
 ) {
     fun visible(d: Draft) = visibleIf?.invoke(d) ?: true
     val secret: Boolean get() = (kind as? FieldKind.Text)?.secret == true
@@ -180,6 +185,10 @@ object ServiceForms {
 
     /** True if the draft differs from what the NAS has. */
     fun dirty(fields: List<ServiceField>, original: JsonObject, d: Draft) = changes(fields, original, d).isNotEmpty()
+
+    /** [fields] of [kind] that apply to the NAS that returned [config] (drops [ServiceField.onlyIfReported] fields it lacks). */
+    fun fields(kind: ServiceKind, config: JsonObject): List<ServiceField> =
+        fields(kind).filter { !it.onlyIfReported || config.containsKey(it.key) }
 
     fun fields(kind: ServiceKind): List<ServiceField> = when (kind) {
         ServiceKind.SSH -> ServiceSpecs.ssh

@@ -54,7 +54,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import app.truenascompanion.ui.components.TopAppBar
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import app.truenascompanion.ui.components.PullRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -347,7 +347,7 @@ private fun VirtScreen(
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             header()
-            PullToRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh(workload) }, modifier = Modifier.fillMaxSize()) {
+            PullRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh(workload) }, modifier = Modifier.fillMaxSize()) {
                 if (workload == Workload.VMS) VmList(vms, busy, onRetry = { vm.refresh(workload) }, onOpen = { onOpenVm(it.id) }, onCreate = onCreateVm,
                     onAction = { v, a -> if (a == VmAction.START) vm.act(v, a) else confirmVm = v to a })
                 else ContainerList(containers, busy, onRetry = { vm.refresh(workload) },

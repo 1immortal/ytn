@@ -86,7 +86,7 @@ Want the full list? See **[everything YTN can do](docs/FEATURES.md)**.
 2. Open the downloaded file. Android asks you to allow **Install unknown apps** for your browser or file manager. Allow it, go back, then tap **Install**.
 3. That's it. YTN lets you know when there's a new version (System › About) and installs it over the old one, keeping your settings.
 
-You need Android 8.0 or newer and TrueNAS 25.04 or newer. TrueNAS 25.10 is fully supported. **TrueNAS 27** is still a release candidate: YTN 1.12.3 and newer can list, start, stop, restart, delete and open a shell in its new containers, but treat that as experimental until 27 is final.
+You need Android 8.0 or newer and TrueNAS 25.04 or newer. **TrueNAS 25.10 and TrueNAS 27** are fully supported, including the new containers in TrueNAS 27 (YTN 1.13.0 and newer).
 
 **Updating from TrueNAS Companion?** Nothing to do: update from inside the app or install the new file over it. The app is now called **YTN** on your home screen, with a new icon.
 

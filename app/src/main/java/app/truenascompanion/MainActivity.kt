@@ -3,10 +3,14 @@ package app.truenascompanion
 import android.content.Intent
 import android.os.Bundle
 import android.os.Build
+import android.os.SystemClock
 import android.view.WindowManager
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.launch
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -15,14 +19,22 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.truenascompanion.data.store.AppearanceSettings
 import app.truenascompanion.notify.DeepLink
 import app.truenascompanion.ui.AppRoot
+import app.truenascompanion.ui.launch.LaunchPolicy
+import app.truenascompanion.ui.launch.ProcessStart
+import app.truenascompanion.ui.launch.ReturnRefresh
 import app.truenascompanion.ui.theme.TrueNasTheme
 
 /** FragmentActivity (not ComponentActivity) because BiometricPrompt needs it. */
 class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
-        super.onCreate(savedInstanceState)
         val container = (application as TrueNasApp).container
+        // 1.13.0: reopening the app after it was closed starts on Home with fresh data, unless "Remember last screen"
+        // is on. A rotation (same process) always keeps the screen. The setting is read only in the rare restore case.
+        val first = ProcessStart.firstActivity()
+        val restore = savedInstanceState != null &&
+            LaunchPolicy.restoreSavedState(hasSavedState = true, firstActivityInProcess = first, rememberLastScreen = !first || rememberLastScreenNow(container))
+        super.onCreate(if (restore) savedInstanceState else null)
         if (savedInstanceState == null) handleIntent(intent)
         applyPrivacy(container)
         setContent {
@@ -40,13 +52,18 @@ class MainActivity : FragmentActivity() {
         c.appLock.onForeground()
         c.repository.setForeground(true)
         c.wear.resend()
+        // 1.13.0: back after ~30 s or more: the screen on show reloads its data (see RefreshOnReturn).
+        ReturnRefresh.tracker.onForeground(SystemClock.elapsedRealtime())
     }
 
     override fun onStop() {
         super.onStop()
         // Rotation stops/starts the activity within milliseconds; the repository waits 30 s before closing the socket.
         val c = (application as TrueNasApp).container
-        if (!isChangingConfigurations) c.appLock.onBackground()
+        if (!isChangingConfigurations) {
+            c.appLock.onBackground()
+            ReturnRefresh.tracker.onBackground(SystemClock.elapsedRealtime())
+        }
         c.repository.setForeground(false)
     }
 
@@ -69,6 +86,10 @@ class MainActivity : FragmentActivity() {
             }
         }
     }
+
+    /** Blocking read of the setting (at most 1 s; default off). Only used when Android restores a closed app. */
+    private fun rememberLastScreenNow(container: AppContainer): Boolean =
+        runCatching { runBlocking { withTimeoutOrNull(1_000) { container.settings.rememberLastScreen.first() } } }.getOrNull() ?: false
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

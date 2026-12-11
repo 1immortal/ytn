@@ -69,7 +69,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import app.truenascompanion.ui.components.TopAppBar
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import app.truenascompanion.ui.components.PullRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -94,6 +94,7 @@ import app.truenascompanion.data.model.AppUpgradeSummary
 import app.truenascompanion.data.model.JobInfo
 import app.truenascompanion.data.model.JobState
 import app.truenascompanion.data.model.Health
+import app.truenascompanion.ui.theme.LocalStatusColors
 import app.truenascompanion.ui.appViewModel
 import app.truenascompanion.ui.components.ConfirmDialog
 import app.truenascompanion.ui.components.GlowButton
@@ -376,7 +377,7 @@ fun AppsScreen(onJobs: () -> Unit = {}, onCatalog: () -> Unit = {}, onOpenApp: (
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
         header()
-        PullToRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh() }, modifier = Modifier.fillMaxSize()) {
+        PullRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh() }, modifier = Modifier.fillMaxSize()) {
             StateContent(state, onRetry = { vm.refresh() }, skeletonCount = 6, skeletonHeight = 88.dp, empty = app.truenascompanion.ui.components.EmptyContent(Icons.Rounded.Apps, "No apps installed", "Apps you install from the TrueNAS catalog will appear here.") { app.truenascompanion.ui.components.GlowButton(onClick = onCatalog) { Text("Browse the catalog") } }) { data ->
                 val apps = data
                 LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxSize()) {
@@ -611,6 +612,10 @@ internal fun AppCard(
                 Text(app.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val versionText = if (app.upgradeAvailable && app.latestVersion != null) "${app.version ?: "?"} → ${app.latestVersion}" else app.version ?: ""
                 Text(versionText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (app.actionRequired) {
+                    // TrueNAS 27: the app needs a step only the web UI offers (e.g. a migration).
+                    Text(APP_ACTION_REQUIRED, style = MaterialTheme.typography.bodySmall, color = LocalStatusColors.current.of(Health.WARNING), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
             }
             StatusChip(app.state.health(), app.state.name.lowercase().replaceFirstChar { it.uppercase() })
             Box {
@@ -742,3 +747,6 @@ fun ImageUpdateDialog(app: AppInfo, onRedeploy: () -> Unit, onDismiss: () -> Uni
         dismissButton = { TextButton(onClick = onDismiss) { Text("Close", maxLines = 1) } },
     )
 }
+
+/** Shown on an app card when TrueNAS 27 flags the app with `action_required`. */
+const val APP_ACTION_REQUIRED = "Needs attention in the web UI"

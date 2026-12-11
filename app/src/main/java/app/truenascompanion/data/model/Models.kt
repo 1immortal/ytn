@@ -347,6 +347,8 @@ data class AppInfo(
     /** All portals (label -> URL); [portalUrl] is the first one. */
     val portals: Map<String, String> = emptyMap(),
     val notes: String? = null,
+    /** TrueNAS 27 (`action_required`): the app needs attention in the web UI, e.g. a config migration or deprecation. */
+    val actionRequired: Boolean = false,
 )
 
 /** One container of an app (`active_workloads.container_details`). */

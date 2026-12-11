@@ -10,7 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import app.truenascompanion.ui.components.PullRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -60,7 +60,7 @@ fun AccountsScreen(onBack: () -> Unit) {
             )
         },
     ) { padding ->
-        PullToRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh() }, modifier = Modifier.padding(padding).fillMaxSize()) {
+        PullRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh() }, modifier = Modifier.padding(padding).fillMaxSize()) {
             StateContent(state, onRetry = { vm.refresh() }, skeletonCount = 6, skeletonHeight = 76.dp) { data ->
                     AccountsContent(data, tab, onTab = { tab = it }, busy = busy, onAction = { action = it })
             }

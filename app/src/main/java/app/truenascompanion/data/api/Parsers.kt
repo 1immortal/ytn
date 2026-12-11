@@ -230,7 +230,9 @@ object Parsers {
             mountpoint = o.str("mountpoint"),
             compression = o.zfsString("compression"),
             compressratio = o.zfsString("compressratio"),
-            comments = o.zfsString("comments")?.takeUnless { it.equals("INHERIT", true) || it.isBlank() },
+            // TrueNAS 27 moved `comments` (and the quota thresholds) under `user_properties`.
+            comments = (o.zfsString("comments") ?: o["user_properties"].obj()?.zfsString("comments"))
+                ?.takeUnless { it.equals("INHERIT", true) || it.isBlank() },
             recordsize = o.zfsString("recordsize"),
             volsize = o.zfsLong("volsize"),
             readonly = o.zfsString("readonly"),
@@ -289,6 +291,7 @@ object Parsers {
             } ?: emptyList(),
             portals = portals?.mapNotNull { (k, v) -> v.prim()?.contentOrNull?.let { k to it } }?.toMap() ?: emptyMap(),
             notes = o.str("notes")?.takeIf { it.isNotBlank() },
+            actionRequired = o.bool("action_required") ?: false,
         )
     }
 
@@ -344,6 +347,17 @@ object Parsers {
             if (c != 0) return c
         }
         return 0
+    }
+
+    /**
+     * `vm.device.nic_attach_choices`: 25.04/25.10 answer `{"br0": "br0", "enp1s0": "enp1s0"}`; TrueNAS 27 answers
+     * `{"BRIDGE": ["br0"], "MACVLAN": ["enp1s0"]}`. Either way the names are what a NIC's `nic_attach` takes.
+     */
+    fun nicAttachChoices(o: JsonObject?): List<String> {
+        if (o == null) return emptyList()
+        val grouped = o.values.any { it is JsonArray }
+        val names = if (grouped) o.values.flatMap { v -> v.arr()?.mapNotNull { it.prim()?.contentOrNull }.orEmpty() } else o.keys.toList()
+        return names.filter { it.isNotBlank() }.distinct().sorted()
     }
 
     fun vm(o: JsonObject): VmInfo? {

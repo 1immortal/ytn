@@ -1,1 +1,4 @@
-F-Droid build: a store flavor without Google Play services or the in-app GitHub updater (updates come from the store). The GitHub release still includes the Wear OS companion and in-app updates. No other feature changes.
+• TrueNAS 27 is fully supported, including its new containers, the SMB minimum version setting and apps that need your attention.
+• YTN now opens on Home with fresh info. Prefer to pick up where you left off? Turn on Remember last screen in System › Appearance.
+• Coming back to YTN after a while refreshes the screen you're on.
+• Clearer message when an account isn't allowed to sign in to TrueNAS.

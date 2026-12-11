@@ -53,7 +53,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import app.truenascompanion.ui.components.TopAppBar
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import app.truenascompanion.ui.components.PullRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -236,7 +236,7 @@ fun ScheduledTasksScreen(
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        PullToRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh() }, modifier = Modifier.padding(padding).fillMaxSize()) {
+        PullRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh() }, modifier = Modifier.padding(padding).fillMaxSize()) {
             StateContent(state, onRetry = { vm.refresh() }, skeletonCount = 5, skeletonHeight = 130.dp) { data ->
                     if (tab == 0) CronJobsContent(
                     data.cron, busy,

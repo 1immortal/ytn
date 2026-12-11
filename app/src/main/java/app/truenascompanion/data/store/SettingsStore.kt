@@ -91,6 +91,8 @@ class SettingsStore(context: Context, private val cipher: SecretCipher) {
         val THEME = stringPreferencesKey("theme_mode")
         // v0.2.1: new key so every existing install is migrated to the brand theme (dynamic color off) once.
         val DYNAMIC = booleanPreferencesKey("dynamic_color_v2")
+        // 1.13.0: reopen on the last screen after the app was closed (off: always start on Home).
+        val REMEMBER_LAST_SCREEN = booleanPreferencesKey("remember_last_screen")
         fun apiKey(id: String) = stringPreferencesKey("api_key_$id")
         fun layout(id: String) = stringPreferencesKey("dashboard_layout_$id")
         fun password(id: String) = stringPreferencesKey("password_$id")
@@ -399,6 +401,13 @@ class SettingsStore(context: Context, private val cipher: SecretCipher) {
         store.edit { it[Keys.DYNAMIC] = enabled }
     }
 
+    /** 1.13.0: off (default) = reopening the app after it was closed starts on Home with fresh data. */
+    val rememberLastScreen: Flow<Boolean> = store.data.map { it[Keys.REMEMBER_LAST_SCREEN] ?: false }.distinctUntilChanged()
+
+    suspend fun setRememberLastScreen(enabled: Boolean) {
+        store.edit { it[Keys.REMEMBER_LAST_SCREEN] = enabled }
+    }
+
     // --- phone notifications ---
 
     val notificationPrefs: Flow<NotificationPrefs> = store.data.map { decodeNotifications(it) }.distinctUntilChanged()
@@ -592,6 +601,7 @@ class SettingsStore(context: Context, private val cipher: SecretCipher) {
                 notifications = p[Keys.NOTIFICATIONS],
                 theme = p[Keys.THEME],
                 dynamicColor = p[Keys.DYNAMIC],
+                rememberLastScreen = p[Keys.REMEMBER_LAST_SCREEN],
                 giveUpMs = p[Keys.CONNECTION_GIVE_UP_MS],
                 updateAuto = p[Keys.UPDATE_AUTO],
                 updateChannel = p[Keys.UPDATE_CHANNEL],
@@ -634,6 +644,7 @@ class SettingsStore(context: Context, private val cipher: SecretCipher) {
                 }
                 g.theme?.let { p[Keys.THEME] = it }
                 g.dynamicColor?.let { p[Keys.DYNAMIC] = it }
+                g.rememberLastScreen?.let { p[Keys.REMEMBER_LAST_SCREEN] = it }
                 g.giveUpMs?.let { p[Keys.CONNECTION_GIVE_UP_MS] = it }
                 g.updateAuto?.let { p[Keys.UPDATE_AUTO] = it }
                 g.updateChannel?.let { p[Keys.UPDATE_CHANNEL] = it }
@@ -693,4 +704,5 @@ data class GlobalExport(
     val updateChannel: String? = null,
     val filesShowSystem: Boolean? = null,
     val backupReminderDays: Int? = null,
+    val rememberLastScreen: Boolean? = null,
 )

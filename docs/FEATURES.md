@@ -26,7 +26,7 @@ The full list, area by area. For how each feature works under the hood, see [TEC
 - **Clean up unused images.** Apps › 🧹 lists Docker images no app uses, with the space you'd get back.
 - **Automate it.** Tasker and other automation apps can refresh the status, read it, open a screen or a quick action's confirmation (off until you allow it). Nothing changes on the NAS without your confirmation.
 - **Manage your apps.** Browse the catalog, install, update, edit, roll back, read logs and see live resource use.
-- **Open a terminal.** A shell on the NAS, in an app's container, or in an Incus container, like the TrueNAS web UI. With the app lock on it asks for your fingerprint first, and the session closes when you leave.
+- **Open a terminal.** A shell on the NAS, in an app's container, or in a container (Incus on TrueNAS 25.10, the new containers on TrueNAS 27), like the TrueNAS web UI. With the app lock on it asks for your fingerprint first, and the session closes when you leave.
 - **Control VMs and containers.** Start, stop, restart, edit resources or create a simple VM.
 - **Keep your data safe.** See at a glance when the last snapshot, scrub and backup ran and whether anything failed. Take, roll back, clone and delete snapshots, schedule snapshot tasks, start or pause scrubs, run SMART tests and kick off replication, cloud sync or rsync backups.
 - **Back up to the cloud.** Storage › Backup › **Cloud sync** sets up TrueNAS cloud sync from your phone.
@@ -49,7 +49,7 @@ The full list, area by area. For how each feature works under the hood, see [TEC
   - **Save to Downloads** with one tap, or pick any folder with **Save as…**.
   - Upload a file from your phone and create folders. You see progress and can cancel. If you stop an upload halfway, the app tells you that an incomplete file stays on the NAS.
   - TrueNAS system folders stay hidden unless you ask for them.
-  - Deleting, renaming and moving files isn't available, because TrueNAS 25.10 doesn't offer a way to do that through its API. Use an SMB/NFS share or the TrueNAS shell for those.
+  - Deleting, renaming and moving files isn't available, because TrueNAS (25.10 and 27) doesn't offer a way to do that through its API. Use an SMB/NFS share or the TrueNAS shell for those.
 - **Replace a failing disk, step by step.**
   - Every disk shows its model, serial, size, type, pool, status, temperature and error counts, and each pool shows its layout.
   - A guided wizard walks you through a swap: pick the disk, optionally take it offline, insert the new one, scan, double-check the serial and size, and confirm with your fingerprint.
@@ -63,7 +63,7 @@ The full list, area by area. For how each feature works under the hood, see [TEC
   - Every cron job reads in plain words ("Every day at 03:00", "Weekdays at 06:30"). Turn it on or off, or run it right now: the app asks first, then shows progress and the output.
   - Add or edit a job with a simple schedule picker (hourly, daily, weekly, monthly or your own custom schedule), and pick the user it runs as.
   - Init/shutdown scripts run a command or a script file when the NAS starts up or shuts down. You can pick the script file straight from your pools.
-  - TrueNAS 25.10 has no way to run an init/shutdown script on demand, so the app doesn't offer that.
+  - TrueNAS (25.10 and 27) has no way to run an init/shutdown script on demand, so the app doesn't offer that.
 - **Manage users and groups.** Add, edit, lock or delete accounts, reset passwords, paste SSH keys and pick groups, home folder and shell. Built-in system accounts stay out of the way unless you ask to see them.
 - **Check your network settings (view only).** **System › Network** shows the hostname and domains, gateways, name servers, HTTP proxy, host entries and service announcement (mDNS, WS-Discovery, NetBIOS), every interface (physical, link aggregation, bridge, VLAN) with its link, speed, live traffic, MTU, addresses in use and saved, MAC, LAG members and VLAN tag, plus static routes and IPMI. Long-press any value to copy it. A warning that can't be dismissed explains why changes belong in the TrueNAS web UI or on the console, and a red banner shows when someone left network changes unfinished on the NAS.
 - **Look back in time.** Reports show CPU, memory, network, disk activity and temperatures for the last hour, day, week, month or year (as far back as your NAS keeps; TrueNAS keeps about 30 days of detail by default and the app says when it has less). Disk temperatures can be shown for all disks or one disk at a time. Pinch to zoom and touch the chart for exact values. Open them from System › Reports or by tapping the CPU, Memory, Network or Reports cards.
@@ -78,6 +78,7 @@ The full list, area by area. For how each feature works under the hood, see [TEC
 - **Stays secure.** Sign in with your TrueNAS username, password and two-factor code (or an API key), lock the app with your fingerprint, and keep all credentials encrypted on the device.
 - **Stays up to date.** The app tells you when a new version is out and installs it for you after checking that it's genuine. In **System › About** you can pick the **Release** or **Debug (preview builds)** update channel (default matches the build you installed). Mixing channels usually requires uninstalling first.
 - **Looks good.** Material You design with light and dark themes.
+- **Opens fresh.** YTN starts on Home with up-to-date info, and refreshes the screen you're on when you come back after a while. Prefer to pick up where you left off? Turn on **Remember last screen** (System › Appearance).
 
 ## New in 1.12
 

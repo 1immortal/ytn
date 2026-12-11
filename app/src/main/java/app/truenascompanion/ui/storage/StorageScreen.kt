@@ -33,7 +33,7 @@ import app.truenascompanion.ui.components.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import app.truenascompanion.ui.components.TopAppBar
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import app.truenascompanion.ui.components.PullRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -233,7 +233,7 @@ fun StorageScreen(
                 ProtectionPane(snackbar, onSnapshotTask, onCloudSync, onReplication, onCheckup)
                 return@Column
             }
-            PullToRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh() }, modifier = Modifier.fillMaxSize()) {
+            PullRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh() }, modifier = Modifier.fillMaxSize()) {
                 StateContent(state, onRetry = { vm.refresh() }, skeletonCount = 4, skeletonHeight = 110.dp) { data ->
                         when (tab) {
                         StorageTabs.POOLS -> PoolsList(data.pools, onOpenPool, onReplace)
@@ -284,7 +284,7 @@ private fun ProtectionPane(snackbar: SnackbarHostState, onSnapshotTask: (Int?) -
         var first = true
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { if (!first) vm.reload(); first = false }
     }
-    PullToRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh() }, modifier = Modifier.fillMaxSize()) {
+    PullRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh() }, modifier = Modifier.fillMaxSize()) {
         StateContent(state, onRetry = { vm.refresh() }, skeletonCount = 4, skeletonHeight = 110.dp) { data ->
                 ProtectionTab(data, vm, onAddTask = { onSnapshotTask(null) }, onEditTask = { onSnapshotTask(it) }, onCloudSync = onCloudSync, onReplication = onReplication, onCheckup = onCheckup)
         }

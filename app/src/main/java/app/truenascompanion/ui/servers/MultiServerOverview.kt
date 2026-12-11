@@ -26,7 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import app.truenascompanion.ui.components.Scaffold
 import androidx.compose.material3.Text
 import app.truenascompanion.ui.components.TopAppBar
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import app.truenascompanion.ui.components.PullRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -154,7 +154,7 @@ fun MultiServerOverviewScreen(onBack: () -> Unit, onOpenServer: () -> Unit) {
             )
         },
     ) { padding ->
-        PullToRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh() }, modifier = Modifier.padding(padding).fillMaxSize()) {
+        PullRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh() }, modifier = Modifier.padding(padding).fillMaxSize()) {
             when {
                 rows.isEmpty() && refreshing -> SkeletonList(3, 96.dp)
                 rows.isEmpty() -> EmptyState(Icons.Rounded.Dns, "No servers", "Add a TrueNAS server to see it here.")

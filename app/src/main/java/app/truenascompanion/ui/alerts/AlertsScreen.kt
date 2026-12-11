@@ -47,7 +47,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import app.truenascompanion.ui.components.TopAppBar
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import app.truenascompanion.ui.components.PullRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -243,7 +243,7 @@ fun AlertsScreen(onOpenTarget: (AlertTarget) -> Unit = {}, onPhoneAlertSettings:
             IconButton(onClick = onPhoneAlertSettings) { Icon(Icons.Rounded.NotificationsActive, contentDescription = "Phone alert settings") }
         })
     }, snackbarHost = { SnackbarHost(snackbar) }) { padding ->
-        PullToRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh() }, modifier = Modifier.padding(padding).fillMaxSize()) {
+        PullRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh() }, modifier = Modifier.padding(padding).fillMaxSize()) {
             StateContent(state, onRetry = { vm.refresh() }, skeletonCount = 5, skeletonHeight = 90.dp) { data ->
                 run {
                     val active = data.filter { !it.dismissed }

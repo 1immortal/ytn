@@ -55,7 +55,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import app.truenascompanion.ui.components.TopAppBar
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import app.truenascompanion.ui.components.PullRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -296,7 +296,7 @@ fun IscsiScreen(onBack: () -> Unit, nav: IscsiNav) {
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             StateContent(state, onRetry = { vm.refresh() }, skeletonCount = 4, skeletonHeight = 120.dp) { data ->
-                    PullToRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh() }) {
+                    PullRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh() }) {
                     IscsiContent(data, tab, { tab = it }, busy, nav, lunError,
                         onDelete = vm::delete, onStart = vm::startService, onAddLun = vm::addLun, onLunDialogClosed = vm::clearLunError)
                 }

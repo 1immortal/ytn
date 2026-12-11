@@ -15,7 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import app.truenascompanion.ui.components.PullRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -79,7 +79,7 @@ fun AuditScreen(onBack: () -> Unit) {
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        PullToRefreshBox(isRefreshing = ui.loading && ui.entries.isNotEmpty(), onRefresh = { vm.reload() }, modifier = Modifier.padding(padding).fillMaxSize()) {
+        PullRefreshBox(isRefreshing = ui.loading && ui.entries.isNotEmpty(), onRefresh = { vm.reload() }, modifier = Modifier.padding(padding).fillMaxSize()) {
             AuditContent(ui, onFilter = vm::setFilter, onOpen = { detail = it }, onMore = vm::loadMore, onRetry = vm::reload, onShowFilters = { showFilters = true })
         }
     }

@@ -87,7 +87,7 @@ enum class HubItem(val title: String, val keywords: String) {
     ALERTS("Phone alerts", "notifications alerts instant severity quiet hours battery certificate expiry"),
     SECURITY("App lock & privacy", "security privacy lock fingerprint biometric pin recents confirm dangerous"),
     CONNECTION("Connection", "timeout retry give up overlay offline network address local remote auto-switch vpn wireguard tailscale https certificate"),
-    APPEARANCE("Appearance", "theme dark light dynamic color colour wallpaper"),
+    APPEARANCE("Appearance", "theme dark light dynamic color colour wallpaper remember last screen start home open reopen refresh"),
     ABOUT("About", "version app update channel release debug github check daily web ui open source"),
     ;
 
