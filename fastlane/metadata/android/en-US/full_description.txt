@@ -1,0 +1,18 @@
+YTN is a free, ad-free Android companion for your TrueNAS server. It talks only to the servers you add: there are no ads, analytics, tracking or accounts.
+
+What you can do:
+
+• See how your NAS is doing at a glance: health, pools, free space, apps, CPU, memory, network and temperatures, plus reports and a forecast of when each pool will be full.
+• Get alerts on your phone when a pool degrades, a disk runs hot or space runs low, straight from your NAS with no cloud service in between. Snooze or acknowledge them, add your own rules, and set quiet hours.
+• Look after storage: pools and disks, datasets, SMB, NFS and iSCSI shares, a file browser, and a step-by-step guide for replacing a failing disk.
+• Keep data safe: snapshots, scrubs, SMART tests, replication, cloud sync, configuration backups, and a protection checkup.
+• Manage apps, VMs and containers: install and update apps, read logs, start and stop VMs, open a terminal.
+• Everyday chores: services, scheduled tasks, users and groups, certificates, updates, reboot and shut down.
+• Home and away: uses your home address on Wi-Fi and your remote address everywhere else, with an optional built-in WireGuard tunnel or Tailscale so your NAS doesn't have to be open to the internet.
+• Secure sign-in: username and password with two-factor codes, or an API key. A self-signed certificate only needs its fingerprint confirmed once, with no certificate to install on the phone. Credentials are encrypted on the device, and an optional app lock asks for your fingerprint, face or screen lock.
+• Wake-on-LAN from the app, a Quick Settings tile or automation.
+• Phones, tablets and foldables, with two-pane layouts on big screens.
+
+YTN is an independent project, not affiliated with or endorsed by iXsystems. TrueNAS is a trademark of iXsystems, Inc.
+
+This build does not include the Wear OS companion (it needs Google Play services) or the in-app GitHub updater. Updates come from this store.

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- In-app updates (0.5): full (GitHub) flavor only. Hands a downloaded, verified release APK to the system installer. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <application>
+        <!-- 1.12.0: requests from the YTN Wear OS app (only the paired watch, same package and key, can send them) -->
+        <service
+            android:name=".wear.WearMessageService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/ytn/" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

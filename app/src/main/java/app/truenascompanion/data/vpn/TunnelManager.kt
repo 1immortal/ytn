@@ -1,5 +1,6 @@
 package app.truenascompanion.data.vpn
 
+import app.truenascompanion.util.LogSafe
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -216,7 +217,7 @@ class TunnelManager(
                 else -> TunnelFailure.Error("The tunnel couldn't start (${e.reason}).")
             }
         } catch (e: Exception) {
-            Log.i(TAG, "tunnel up failed", e)
+            Log.i(TAG, "tunnel up failed: ${LogSafe.error(e)}")
             cleanupAfterFailure()
             return TunnelFailure.Error("The tunnel couldn't start: ${e.message ?: e.javaClass.simpleName}")
         }
@@ -263,7 +264,7 @@ class TunnelManager(
     private fun bringDown() {
         val t = tunnel
         tunnel = null
-        if (t != null) runCatching { backend.setState(t, Tunnel.State.DOWN, null) }.onFailure { Log.w(TAG, "tunnel down failed", it) }
+        if (t != null) runCatching { backend.setState(t, Tunnel.State.DOWN, null) }.onFailure { Log.w(TAG, "tunnel down failed: ${LogSafe.error(it)}") }
         unbindService()
         markDown()
     }

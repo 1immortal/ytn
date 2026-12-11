@@ -243,6 +243,8 @@ fun PhoneAlertsSettings(server: ServerConfig?, onMessage: (String) -> Unit, onRu
         onRules = onRules,
     )
     // 1.12.0: what the Wear OS app may show (titles only; also needs lock-screen private content allowed).
+    // Hidden in the F-Droid flavor, which has no Wear Data Layer.
+    if (app.truenascompanion.Distribution.hasWearCompanion) {
     var watchTitles by remember { mutableStateOf(container.wear.showTitles) }
     app.truenascompanion.ui.components.SwitchRow(
         label = "Alert titles on the watch",
@@ -258,6 +260,7 @@ fun PhoneAlertsSettings(server: ServerConfig?, onMessage: (String) -> Unit, onRu
         checked = watchPower,
         onChange = { watchPower = it; container.wear.powerFromWatch = it },
     )
+    }
     }
 }
 

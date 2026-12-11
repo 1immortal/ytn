@@ -1,5 +1,6 @@
 package app.truenascompanion.data.files
 
+import app.truenascompanion.util.LogSafe
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -38,7 +39,7 @@ class TransferService : Service() {
             ServiceCompat.startForeground(this, AlertNotifier.ID_TRANSFER, notification, type)
         } catch (e: Exception) {
             // Not allowed right now (e.g. started from the background): the transfer still runs, just unprotected.
-            Log.w(TAG, "foreground start failed: ${e.message}")
+            Log.w(TAG, "foreground start failed: ${LogSafe.error(e)}")
             stopSelf()
             return START_NOT_STICKY
         }
@@ -72,7 +73,7 @@ class TransferService : Service() {
         fun start(context: Context, title: String) {
             runCatching {
                 ContextCompat.startForegroundService(context, Intent(context, TransferService::class.java).putExtra(EXTRA_TITLE, title))
-            }.onFailure { Log.w(TAG, "start failed: ${it.message}") }
+            }.onFailure { Log.w(TAG, "start failed: ${LogSafe.error(it)}") }
         }
 
         fun stop(context: Context) {

@@ -5,14 +5,19 @@ import app.truenascompanion.notify.DeepLink
 import app.truenascompanion.quick.QuickActions
 import app.truenascompanion.wearlink.WearLink
 import app.truenascompanion.widget.WidgetRefreshWorker
+import com.google.android.gms.tasks.Tasks
+import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.MessageEvent
+import com.google.android.gms.wearable.Wearable
 import com.google.android.gms.wearable.WearableListenerService
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import java.util.concurrent.TimeUnit
 
 /**
  * 1.12.0: requests from the YTN watch app. Google Play services only delivers messages from the user's paired watch,
- * and only from an app with the same package name and signing key, so nothing else can reach this.
+ * and only from an app with the same package name and signing key. In addition, the sending node must advertise the
+ * YTN watch capability ([WatchSource]); anything else is dropped before it is read.
  *
  * - refresh: one forced status refresh (the same as the Quick Settings tile).
  * - wake: Wake-on-LAN for the active server (harmless, no confirmation; the phone sends the packet).
@@ -23,6 +28,21 @@ import kotlinx.coroutines.launch
  */
 class WearMessageService : WearableListenerService() {
     override fun onMessageReceived(event: MessageEvent) {
+        if (!WatchSource.accepts(event.sourceNodeId, watchNodeIds())) {
+            android.util.Log.i("WearMessageService", "message from a node without the YTN watch app ignored")
+            return
+        }
+        handle(event)
+    }
+
+    /** Nodes advertising the YTN watch capability, or null when Play services doesn't answer in time. */
+    private fun watchNodeIds(): Set<String>? = runCatching {
+        // Listener callbacks run on a background thread, so waiting here is allowed.
+        Tasks.await(Wearable.getCapabilityClient(this).getCapability(WearLink.CAPABILITY_WATCH, CapabilityClient.FILTER_ALL), 5, TimeUnit.SECONDS)
+            .nodes.map { it.id }.toSet()
+    }.getOrNull()
+
+    private fun handle(event: MessageEvent) {
         val c = (applicationContext as TrueNasApp).container
         when (event.path) {
             WearLink.MSG_REFRESH -> WidgetRefreshWorker.refreshNow(this, force = true)

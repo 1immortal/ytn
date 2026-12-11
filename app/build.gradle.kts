@@ -28,6 +28,24 @@ android {
         buildConfigField("String", "UPDATE_REPO", "\"${project.findProperty("updateRepo") ?: "1immortal/ytn"}\"")
     }
 
+    // distribution: "full" is the GitHub build (Wear Data Layer + in-app updater). "fdroid" is the
+    // store build (no Play services, no REQUEST_INSTALL_PACKAGES). Same applicationId and signing key.
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("full") {
+            dimension = "distribution"
+            isDefault = true
+        }
+        create("fdroid") {
+            dimension = "distribution"
+        }
+    }
+
+    // F-Droid rejects AGP's Google-encrypted dependency metadata signing block (0x504B4453).
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
 
     // Release signing: reads /home/box/secure/keystore.properties (or -PkeystoreProperties=…) when present.
     // Never commit the keystore or passwords. Debug builds keep the standard Android debug key.
@@ -128,16 +146,16 @@ dependencies {
     implementation(libs.snakeyaml.engine)
     // 1.12.0: window size classes for tablet, foldable and landscape layouts.
     implementation(libs.compose.material3.adaptive)
-    // 1.12.0: Wear OS companion. The phone talks to the watch over the Wearable Data Layer (needs Google Play services
-    // on the phone; without them the watch part is simply unavailable). The format lives in :wearlink.
+    // 1.12.0: Wear OS companion. The format lives in :wearlink (pure Kotlin, both flavors).
+    // The Wearable Data Layer (Play services) is only in the full (GitHub) flavor.
     implementation(project(":wearlink"))
-    implementation(libs.play.services.wearable)
-    implementation(libs.kotlinx.coroutines.play.services)
+    "fullImplementation"(libs.play.services.wearable)
+    "fullImplementation"(libs.kotlinx.coroutines.play.services)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)
-    // Screenshot tests (Robolectric + Roborazzi); run with ./gradlew testDebugUnitTest -Pscreenshots
+    // Screenshot tests (Robolectric + Roborazzi); run with ./gradlew testFullDebugUnitTest -Pscreenshots
     testImplementation(libs.robolectric)
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)

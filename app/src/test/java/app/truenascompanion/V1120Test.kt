@@ -248,7 +248,7 @@ class V1120Test {
         val receiver = manifest.substringAfter("android:name=\".quick.AutomationReceiver\"").substringBefore("</receiver>")
         assertTrue(receiver.contains("permission.AUTOMATION"))
         assertTrue(receiver.contains("action.WAKE"))
-        val wear = src("java/app/truenascompanion/wear/WearMessageService.kt")
+        val wear = File("src/full/java/app/truenascompanion/wear/WearMessageService.kt").readText()
         assertFalse("acknowledge goes through the app's confirmation", wear.contains("dismiss("))
         assertTrue(wear.contains("postAutomationPrompt"))
     }
