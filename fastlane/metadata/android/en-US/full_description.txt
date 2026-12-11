@@ -12,6 +12,7 @@ What you can do:
 • Secure sign-in: username and password with two-factor codes, or an API key. A self-signed certificate only needs its fingerprint confirmed once, with no certificate to install on the phone. Credentials are encrypted on the device, and an optional app lock asks for your fingerprint, face or screen lock.
 • Wake-on-LAN from the app, a Quick Settings tile or automation.
 • Phones, tablets and foldables, with two-pane layouts on big screens.
+• Works with TrueNAS 25.04, 25.10 and 27.
 
 YTN is an independent project, not affiliated with or endorsed by iXsystems. TrueNAS is a trademark of iXsystems, Inc.
 
