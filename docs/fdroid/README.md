@@ -30,7 +30,7 @@ Both use the same application id (`app.truenascompanion`) and the same signing k
 F-Droid builds the `fdroid` flavor from source and, because the build is reproducible, can publish it with the developer signature.
 
 - Policy and process: [Inclusion Policy](https://f-droid.org/docs/Inclusion_Policy/), [Submitting to F-Droid Quick Start](https://f-droid.org/docs/Submitting_to_F-Droid_Quick_Start_Guide/), [Build Metadata Reference](https://f-droid.org/docs/Build_Metadata_Reference/), [Reproducible Builds](https://f-droid.org/docs/Reproducible_Builds/).
-- Fork <https://gitlab.com/fdroid/fdroiddata>, copy `docs/fdroid/app.truenascompanion.yml` to `metadata/app.truenascompanion.yml` (it is already filled in for the first tag with this flavor, `v1.13.0` / versionCode 40). Leave `subdir: app`, `rm: [wear]` and `gradle: [fdroid]` as they are.
+- Fork <https://gitlab.com/fdroid/fdroiddata>, copy `docs/fdroid/app.truenascompanion.yml` to `metadata/app.truenascompanion.yml` (it is already filled in for the current release, `v1.13.1` / versionCode 41). Leave `subdir: app`, `rm: [wear]` and `gradle: [fdroid]` as they are.
 - `rm: [wear]` deletes the Wear OS module before the build and before F-Droid's source scanner runs (it needs Google Play services). `settings.gradle.kts` only includes `:wear` when the folder exists, so nothing else has to be patched.
 - `Binaries` plus `AllowedAPKSigningKeys` ask F-Droid to rebuild the `fdroid` flavor and reuse the developer signature if the bytes match. The GitHub asset they compare must be `truenas-companion-fdroid.apk`, not the full APK.
 - After the metadata merge, the app typically appears in the main repository in 24–48 hours. The first review itself is volunteer-paced and can take weeks.
@@ -47,6 +47,6 @@ Do not submit the `full` APK to either store: it contains `com.google.android.gm
 
 ## Reproducibility (checked on this branch)
 
-Two `assembleFdroidRelease` builds from a clean `app/build`, without a signing keystore, `--no-build-cache` and `--no-configuration-cache` on the second strict run, produced **byte-identical** unsigned APKs (`app-fdroid-release-unsigned.apk`, SHA-256 `0daf181a77d7a331be86adf46ee9975a0e2609a7e23d72a5a334ae6fb0cf0d7a`).
+Two `assembleFdroidRelease` builds from a clean `app/build`, without a signing keystore, `--no-build-cache` and `--no-configuration-cache` on the second strict run, produced **byte-identical** unsigned APKs (`app-fdroid-release-unsigned.apk`). The build embeds the git commit, so check it from a real clone of the tag, not a worktree or a source archive; its SHA-256 changes with every commit.
 
 Signed APKs will differ from the unsigned ones by the signing block only. `dependenciesInfo { includeInApk = false }` is set, so that block must not contain Google's `0x504B4453` dependency metadata. If F-Droid's signature copy fails, try signing the official release with `apksigner sign --alignment-preserved`.

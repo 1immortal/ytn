@@ -1,0 +1,1 @@
+• YTN now reliably opens on Home with fresh info after you've been away for a while, even if it was still running in the background. Prefer to pick up where you left off? Turn on Remember last screen in System › Appearance.
