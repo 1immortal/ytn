@@ -30,11 +30,18 @@ class MainActivity : FragmentActivity() {
         enableEdgeToEdge()
         val container = (application as TrueNasApp).container
         // 1.13.0: reopening the app after it was closed starts on Home with fresh data, unless "Remember last screen"
-        // is on. A rotation (same process) always keeps the screen. The setting is read only in the rare restore case.
+        // is on. A rotation keeps the screen. 1.13.1: so does a screen Android rebuilds right after the app went to the
+        // background, but not one rebuilt after a longer stay: the process can outlive the screen (alert and transfer
+        // services keep it alive), so "same process" doesn't mean "never closed". The setting is read only when it matters.
         val first = ProcessStart.firstActivity()
-        val restore = savedInstanceState != null &&
-            LaunchPolicy.restoreSavedState(hasSavedState = true, firstActivityInProcess = first, rememberLastScreen = !first || rememberLastScreenNow(container))
+        val away = ReturnRefresh.tracker.awayMs(SystemClock.elapsedRealtime())
+        val hasState = savedInstanceState != null
+        val restore = hasState && LaunchPolicy.restoreSavedState(
+            hasSavedState = true, firstActivityInProcess = first, awayMs = away,
+            rememberLastScreen = LaunchPolicy.needsSetting(true, first, away) && rememberLastScreenNow(container),
+        )
         super.onCreate(if (restore) savedInstanceState else null)
+        // Not when Android handed back an old state we dropped: the intent is then the one this screen was first opened with.
         if (savedInstanceState == null) handleIntent(intent)
         applyPrivacy(container)
         setContent {

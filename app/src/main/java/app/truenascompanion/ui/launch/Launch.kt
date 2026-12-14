@@ -15,19 +15,27 @@ import kotlinx.coroutines.flow.update
 /**
  * 1.13.0: where the app opens and when it reloads.
  *
- * - Reopening the app after it was closed (a new process, e.g. Android ended it in the background) starts on Home
- *   with fresh data. With "Remember last screen" on, Android's saved screen is restored as before.
- * - A rotation or other configuration change always keeps the screen (it isn't a reopen).
+ * - Reopening the app after it was closed starts on Home with fresh data. "Closed" includes Android ending the app in
+ *   the background, and also Android dropping just the screen while the process lives on (a running alert or transfer
+ *   service keeps the process alive for days, so a new process is not a reliable sign). With "Remember last screen" on,
+ *   Android's saved screen is restored as before.
+ * - A rotation or other configuration change keeps the screen (it isn't a reopen), and so does a screen that Android
+ *   rebuilds within [ReturnRefreshTracker.THRESHOLD_MS] of the app going to the background.
  * - Coming back after [ReturnRefreshTracker.THRESHOLD_MS] or more in the background reloads the screen's data.
  */
 object LaunchPolicy {
     /**
      * Whether the activity should restore its saved state. [hasSavedState]: Android handed one over.
-     * [firstActivityInProcess]: this is the first MainActivity of this process (so the app was closed and reopened,
-     * not rotated).
+     * [firstActivityInProcess]: this is the first MainActivity of this process (the process was ended and restarted).
+     * [awayMs]: how long the app has been in the background, or null when it wasn't (a rotation or other change while
+     * it was on screen).
      */
-    fun restoreSavedState(hasSavedState: Boolean, firstActivityInProcess: Boolean, rememberLastScreen: Boolean): Boolean =
-        hasSavedState && (!firstActivityInProcess || rememberLastScreen)
+    fun restoreSavedState(hasSavedState: Boolean, firstActivityInProcess: Boolean, awayMs: Long?, rememberLastScreen: Boolean): Boolean =
+        hasSavedState && (rememberLastScreen || (!firstActivityInProcess && (awayMs == null || awayMs < ReturnRefreshTracker.THRESHOLD_MS)))
+
+    /** True when the setting decides the outcome (so it must be read); false when the answer is "restore" anyway. */
+    fun needsSetting(hasSavedState: Boolean, firstActivityInProcess: Boolean, awayMs: Long?): Boolean =
+        hasSavedState && !restoreSavedState(true, firstActivityInProcess, awayMs, rememberLastScreen = false)
 }
 
 /** Marks the first MainActivity of this process. */
@@ -46,6 +54,9 @@ class ReturnRefreshTracker(private val thresholdMs: Long = THRESHOLD_MS) {
 
     /** The app went to the background (not a rotation). [now] is a monotonic clock (elapsedRealtime). */
     @Synchronized fun onBackground(now: Long) { backgroundAt = now }
+
+    /** How long the app has been in the background at [now], or null when it isn't (or never was). */
+    @Synchronized fun awayMs(now: Long): Long? = backgroundAt?.let { now - it }
 
     /** The app is visible again; returns true (and bumps [returns]) when it was away for at least the threshold. */
     @Synchronized fun onForeground(now: Long): Boolean {
