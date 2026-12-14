@@ -163,15 +163,44 @@ class V1130Test {
     // --- Remember last screen / refresh on return ---
 
     @Test fun launchPolicyTruthTable() {
+        val soon = 5_000L; val later = 30_000L
         // No saved state: nothing to restore (fresh launch from the launcher).
-        assertFalse(LaunchPolicy.restoreSavedState(hasSavedState = false, firstActivityInProcess = true, rememberLastScreen = true))
-        assertFalse(LaunchPolicy.restoreSavedState(hasSavedState = false, firstActivityInProcess = false, rememberLastScreen = false))
+        assertFalse(LaunchPolicy.restoreSavedState(false, true, null, rememberLastScreen = true))
+        assertFalse(LaunchPolicy.restoreSavedState(false, false, null, rememberLastScreen = false))
         // The app was closed (new process): Home by default, the last screen when the setting is on.
-        assertFalse(LaunchPolicy.restoreSavedState(hasSavedState = true, firstActivityInProcess = true, rememberLastScreen = false))
-        assertTrue(LaunchPolicy.restoreSavedState(hasSavedState = true, firstActivityInProcess = true, rememberLastScreen = true))
-        // Rotation / configuration change (same process): always keep the screen.
-        assertTrue(LaunchPolicy.restoreSavedState(hasSavedState = true, firstActivityInProcess = false, rememberLastScreen = false))
-        assertTrue(LaunchPolicy.restoreSavedState(hasSavedState = true, firstActivityInProcess = false, rememberLastScreen = true))
+        assertFalse(LaunchPolicy.restoreSavedState(true, true, later, rememberLastScreen = false))
+        assertTrue(LaunchPolicy.restoreSavedState(true, true, later, rememberLastScreen = true))
+        // Rotation / configuration change while on screen (same process, never in the background): keep the screen.
+        assertTrue(LaunchPolicy.restoreSavedState(true, false, null, rememberLastScreen = false))
+        assertTrue(LaunchPolicy.restoreSavedState(true, false, null, rememberLastScreen = true))
+        // A screen Android rebuilds right after the app left the foreground keeps its place.
+        assertTrue(LaunchPolicy.restoreSavedState(true, false, soon, rememberLastScreen = false))
+    }
+
+    /** 1.13.1 regression: the process outlived the screen (a running service keeps it alive), so it isn't "first". */
+    @Test fun reopenAfterAWhileWithTheProcessStillAliveLandsOnHome() {
+        for (away in listOf(30_000L, 60_000L, 3_600_000L, 86_400_000L)) {
+            assertFalse("off, away $away ms", LaunchPolicy.restoreSavedState(true, false, away, rememberLastScreen = false))
+            assertTrue("on, away $away ms", LaunchPolicy.restoreSavedState(true, false, away, rememberLastScreen = true))
+        }
+        assertTrue("under 30 s is still the same visit", LaunchPolicy.restoreSavedState(true, false, 29_999, rememberLastScreen = false))
+    }
+
+    @Test fun settingIsOnlyReadWhenItDecides() {
+        assertTrue(LaunchPolicy.needsSetting(true, true, 1_000))
+        assertTrue(LaunchPolicy.needsSetting(true, false, 120_000))
+        assertFalse("rotation: restore without asking", LaunchPolicy.needsSetting(true, false, null))
+        assertFalse("rebuilt right away: restore without asking", LaunchPolicy.needsSetting(true, false, 2_000))
+        assertFalse("no saved state: nothing to decide", LaunchPolicy.needsSetting(false, true, 120_000))
+    }
+
+    @Test fun trackerReportsHowLongTheAppWasAway() {
+        val t = ReturnRefreshTracker()
+        assertNull("never in the background", t.awayMs(5_000))
+        t.onBackground(10_000)
+        assertEquals(45_000L, t.awayMs(55_000))
+        t.onForeground(55_000)
+        assertNull("back on screen", t.awayMs(60_000))
     }
 
     @Test fun returnRefreshAfterThirtySeconds() {
@@ -194,6 +223,11 @@ class V1130Test {
     @Test fun mainActivityWiring() {
         val src = File("src/main/java/app/truenascompanion/MainActivity.kt").readText()
         assertTrue(src.contains("super.onCreate(if (restore) savedInstanceState else null)"))
+        // 1.13.1: the decision uses how long the app was away, not only whether the process is new.
+        assertTrue(src.contains("ReturnRefresh.tracker.awayMs("))
+        assertTrue(src.contains("LaunchPolicy.needsSetting("))
+        // An old intent is never replayed when the saved state was dropped.
+        assertTrue(src.contains("if (savedInstanceState == null) handleIntent(intent)"))
         assertTrue(src.contains("ReturnRefresh.tracker.onForeground("))
         assertTrue("rotation isn't a trip to the background", Regex("""if \(!isChangingConfigurations\) \{\s+c\.appLock\.onBackground\(\)\s+ReturnRefresh\.tracker\.onBackground""").containsMatchIn(src))
         // Every pull-to-refresh screen goes through the wrapper that also reloads on return.
