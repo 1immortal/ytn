@@ -198,8 +198,11 @@ fun AppRoot() {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {}
         return
     }
+    // Long warm return: start over on Home with a fresh navigation state (see HomeResetEffect below).
+    val homeResets by app.truenascompanion.ui.launch.HomeResetSignal.resets.collectAsStateWithLifecycle()
     // Hoisted above the lock gate so the current screen (and its ViewModels) survive locking.
-    val nav = rememberNavController()
+    val nav = androidx.compose.runtime.key(homeResets) { rememberNavController() }
+    HomeResetEffect(container)
     val guard = app.truenascompanion.ui.lock.rememberDangerGuard()
     val lockGuard = app.truenascompanion.ui.lock.rememberLockGuard()
     androidx.compose.runtime.CompositionLocalProvider(
@@ -209,6 +212,25 @@ fun AppRoot() {
         app.truenascompanion.ui.adaptive.LocalWindowLayout provides app.truenascompanion.ui.adaptive.rememberWindowLayout(),
     ) {
         app.truenascompanion.ui.lock.LockGate { AppContent(container, list, nav) }
+    }
+}
+
+/**
+ * Handles "go back to Home" requests after a long warm return. Waits a moment so a deep link delivered just after
+ * onStart still wins, then checks the setting and any pending deep link again before resetting.
+ */
+@Composable
+private fun HomeResetEffect(container: app.truenascompanion.AppContainer) {
+    val request by app.truenascompanion.ui.launch.HomeReset.request.collectAsStateWithLifecycle()
+    LaunchedEffect(request) {
+        val r = request ?: return@LaunchedEffect
+        kotlinx.coroutines.delay(app.truenascompanion.ui.launch.HomeResetSignal.DEEP_LINK_GRACE_MS)
+        val remember = container.settings.rememberLastScreen.first()
+        val noted = app.truenascompanion.ui.launch.HomeReset.takeDeepLinkNote()
+        if (app.truenascompanion.ui.launch.HomeResetDecision.goHome(remember, noted, container.deepLinks.value != null)) {
+            app.truenascompanion.ui.launch.HomeResetSignal.reset()
+        }
+        app.truenascompanion.ui.launch.HomeReset.clear(r)
     }
 }
 

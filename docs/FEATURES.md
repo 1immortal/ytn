@@ -78,7 +78,7 @@ The full list, area by area. For how each feature works under the hood, see [TEC
 - **Stays secure.** Sign in with your TrueNAS username, password and two-factor code (or an API key), lock the app with your fingerprint, and keep all credentials encrypted on the device.
 - **Stays up to date.** The app tells you when a new version is out and installs it for you after checking that it's genuine. In **System › About** you can pick the **Release** or **Debug (preview builds)** update channel (default matches the build you installed). Mixing channels usually requires uninstalling first.
 - **Looks good.** Material You design with light and dark themes.
-- **Opens fresh.** YTN starts on Home with up-to-date info, and refreshes the screen you're on when you come back after a while. Prefer to pick up where you left off? Turn on **Remember last screen** (System › Appearance).
+- **Opens fresh.** YTN starts on Home with up-to-date info. When you come back after a while it refreshes the screen you're on, and after 5 minutes or more it opens Home again. Prefer to pick up where you left off? Turn on **Remember last screen** (System › Appearance).
 
 ## New in 1.12
 

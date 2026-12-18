@@ -486,7 +486,7 @@ fun StartScreenSection(rememberLastScreen: Boolean, onRememberLastScreen: (Boole
         SettingRow(
             Icons.Rounded.History, "Remember last screen",
             if (rememberLastScreen) "Reopens on the screen you left. Coming back after a while still refreshes it."
-            else "Off: YTN opens on Home with fresh data. Coming back after a while refreshes the screen you're on.",
+            else "Off: YTN opens on Home with fresh data, also when you come back after 5 minutes or more. A shorter return refreshes the screen you're on.",
             checked = rememberLastScreen, onCheckedChange = onRememberLastScreen,
         )
     }
