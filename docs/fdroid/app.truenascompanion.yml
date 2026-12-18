@@ -1,6 +1,6 @@
 # Draft fdroiddata metadata for app.truenascompanion.
-# Current release: v1.13.1 (versionCode 41); the first release with the fdroid flavor was v1.13.0.
-# Do not submit until the v1.13.1 tag has been published with truenas-companion-fdroid.apk attached
+# Current release: v1.13.2 (versionCode 42); the first release with the fdroid flavor was v1.13.0.
+# Do not submit until the v1.13.2 tag has been published with truenas-companion-fdroid.apk attached
 # (and the 3-month inclusion clock is considered).
 # Copy into a fork of https://gitlab.com/fdroid/fdroiddata as metadata/app.truenascompanion.yml.
 
@@ -22,9 +22,9 @@ Binaries: https://github.com/1immortal/ytn/releases/download/v%v/truenas-compani
 AllowedAPKSigningKeys: 92fb06a9b958c4a08f0db43e1e4b9b2c6ee0a9cdf4a91ffd2421a11277f5e608
 
 Builds:
-  - versionName: 1.13.1
-    versionCode: 41
-    commit: v1.13.1
+  - versionName: 1.13.2
+    versionCode: 42
+    commit: v1.13.2
     subdir: app
     sudo:
       - apt-get update
@@ -38,5 +38,5 @@ Builds:
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9].*$
 UpdateCheckData: app/build.gradle.kts|versionCode\s=\s(\d+)|.|versionName\s=\s"([^"]+)"
-CurrentVersion: 1.13.1
-CurrentVersionCode: 41
+CurrentVersion: 1.13.2
+CurrentVersionCode: 42

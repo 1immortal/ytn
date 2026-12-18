@@ -1,0 +1,1 @@
+• Coming back to YTN after 5 minutes or more now opens Home with fresh info, even if Android kept it open in memory. Prefer to pick up where you left off? Turn on Remember last screen in System › Appearance.
