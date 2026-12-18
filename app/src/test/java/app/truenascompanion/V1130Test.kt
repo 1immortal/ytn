@@ -11,7 +11,10 @@ import app.truenascompanion.data.services.ServiceForms
 import app.truenascompanion.data.services.ServiceKind
 import app.truenascompanion.data.store.GlobalExport
 import app.truenascompanion.ui.jobs.title
+import app.truenascompanion.ui.launch.HomeReset
+import app.truenascompanion.ui.launch.HomeResetDecision
 import app.truenascompanion.ui.launch.LaunchPolicy
+import app.truenascompanion.ui.launch.WarmReturn
 import app.truenascompanion.ui.launch.ReturnRefreshTracker
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -218,6 +221,73 @@ class V1130Test {
         assertEquals(2L, t.returns.value)
         assertEquals(30_000L, ReturnRefreshTracker.THRESHOLD_MS)
         assertFalse(ReturnRefreshTracker.shouldRefresh(null, 1_000_000))
+    }
+
+    // --- Warm return: coming back to a screen Android kept alive (1.13.2) ---
+
+    @Test fun warmReturnUnderThirtySecondsStays() {
+        for (away in listOf(0L, 5_000L, 29_999L)) {
+            for (remember in listOf(false, true)) {
+                assertEquals("away $away, remember $remember", WarmReturn.STAY, LaunchPolicy.warmReturn(away, remember, deepLink = false))
+            }
+        }
+        assertEquals("rotation or not away at all", WarmReturn.STAY, LaunchPolicy.warmReturn(null, rememberLastScreen = false, deepLink = false))
+    }
+
+    @Test fun warmReturnBetweenThirtySecondsAndFiveMinutesRefreshesInPlace() {
+        for (away in listOf(30_000L, 60_000L, 299_999L)) {
+            assertEquals("away $away", WarmReturn.REFRESH, LaunchPolicy.warmReturn(away, rememberLastScreen = false, deepLink = false))
+            assertEquals("away $away", WarmReturn.REFRESH, LaunchPolicy.warmReturn(away, rememberLastScreen = true, deepLink = false))
+        }
+    }
+
+    /** The reported case: back after ~2 hours on the Update screen, setting off. */
+    @Test fun warmReturnAfterFiveMinutesOpensHomeUnlessRemembering() {
+        assertEquals(5 * 60_000L, ReturnRefreshTracker.HOME_RESET_THRESHOLD_MS)
+        for (away in listOf(300_000L, 2 * 3_600_000L, 3 * 86_400_000L)) {
+            assertEquals("off, away $away", WarmReturn.HOME, LaunchPolicy.warmReturn(away, rememberLastScreen = false, deepLink = false))
+            assertEquals("on, away $away", WarmReturn.REFRESH, LaunchPolicy.warmReturn(away, rememberLastScreen = true, deepLink = false))
+        }
+    }
+
+    @Test fun warmReturnLetsADeepLinkWin() {
+        assertEquals(WarmReturn.REFRESH, LaunchPolicy.warmReturn(2 * 3_600_000L, rememberLastScreen = false, deepLink = true))
+        assertEquals(WarmReturn.REFRESH, LaunchPolicy.warmReturn(2 * 3_600_000L, rememberLastScreen = true, deepLink = true))
+        assertTrue(HomeResetDecision.goHome(rememberLastScreen = false, deepLinkNoted = false, deepLinkPending = false))
+        assertFalse("setting on", HomeResetDecision.goHome(true, false, false))
+        assertFalse("deep link delivered", HomeResetDecision.goHome(false, true, false))
+        assertFalse("deep link pending", HomeResetDecision.goHome(false, false, true))
+    }
+
+    @Test fun homeResetRequestsAreCancelledByDeepLinks() {
+        HomeReset.dropPending(); HomeReset.takeDeepLinkNote()
+        HomeReset.request()
+        val r = HomeReset.request.value
+        assertTrue(r != null)
+        HomeReset.noteDeepLink() // deep link after onStart: cancels the request
+        assertNull(HomeReset.request.value)
+        HomeReset.request() // deep link before the decision finished: no new request
+        assertNull(HomeReset.request.value)
+        assertTrue(HomeReset.takeDeepLinkNote())
+        assertFalse("note is cleared once taken", HomeReset.takeDeepLinkNote())
+        HomeReset.request()
+        val again = HomeReset.request.value!!
+        assertTrue(again.id != r!!.id)
+        HomeReset.clear(r)
+        assertEquals("clearing an old request keeps the new one", again, HomeReset.request.value)
+        HomeReset.dropPending()
+        assertNull(HomeReset.request.value)
+    }
+
+    @Test fun warmReturnWiring() {
+        val main = File("src/main/java/app/truenascompanion/MainActivity.kt").readText()
+        assertTrue("away time read before onForeground clears it", main.indexOf("ReturnRefresh.tracker.awayMs(now)") in 0 until main.indexOf("ReturnRefresh.tracker.onForeground(now)"))
+        assertTrue(main.contains("LaunchPolicy.warmReturn(away, remember, deepLink)"))
+        assertTrue(main.contains("HomeReset.noteDeepLink()"))
+        assertTrue("elapsedRealtime keeps counting in deep sleep", main.contains("SystemClock.elapsedRealtime()"))
+        assertFalse(main.contains("uptimeMillis()"))
+        val root = File("src/main/java/app/truenascompanion/ui/AppRoot.kt").readText()
+        assertTrue("fresh navigation state starts on Home", root.contains("key(homeResets) { rememberNavController() }"))
     }
 
     @Test fun mainActivityWiring() {

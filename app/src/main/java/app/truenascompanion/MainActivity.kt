@@ -60,7 +60,23 @@ class MainActivity : FragmentActivity() {
         c.repository.setForeground(true)
         c.wear.resend()
         // 1.13.0: back after ~30 s or more: the screen on show reloads its data (see RefreshOnReturn).
-        ReturnRefresh.tracker.onForeground(SystemClock.elapsedRealtime())
+        // How long the app was away, read before onForeground forgets it. elapsedRealtime keeps counting in deep sleep.
+        val now = SystemClock.elapsedRealtime()
+        val away = ReturnRefresh.tracker.awayMs(now)
+        ReturnRefresh.tracker.onForeground(now)
+        // Coming back to a screen that stayed alive (no onCreate): after 5 min or more in the background, open Home
+        // unless "Remember last screen" is on. A notification, widget or shortcut that opens a screen wins.
+        if (away != null && away >= app.truenascompanion.ui.launch.ReturnRefreshTracker.HOME_RESET_THRESHOLD_MS) {
+            val sinceLeft = app.truenascompanion.ui.launch.HomeReset.leftCount
+            lifecycleScope.launch {
+                val remember = kotlinx.coroutines.withTimeoutOrNull(1_000) { c.settings.rememberLastScreen.first() } ?: false
+                // onNewIntent (notification, widget, shortcut) normally runs before onStart, so the link is already known.
+                val deepLink = c.deepLinks.value != null || app.truenascompanion.ui.launch.HomeReset.takeDeepLinkNote()
+                if (app.truenascompanion.ui.launch.LaunchPolicy.warmReturn(away, remember, deepLink) == app.truenascompanion.ui.launch.WarmReturn.HOME) {
+                    app.truenascompanion.ui.launch.HomeReset.request(sinceLeft)
+                }
+            }
+        }
     }
 
     override fun onStop() {
@@ -70,6 +86,9 @@ class MainActivity : FragmentActivity() {
         if (!isChangingConfigurations) {
             c.appLock.onBackground()
             ReturnRefresh.tracker.onBackground(SystemClock.elapsedRealtime())
+            // Forget deep links of the visit that just ended.
+            app.truenascompanion.ui.launch.HomeReset.takeDeepLinkNote()
+            app.truenascompanion.ui.launch.HomeReset.dropPending()
         }
         c.repository.setForeground(false)
     }
@@ -112,6 +131,10 @@ class MainActivity : FragmentActivity() {
             intent?.removeExtra(DeepLink.EXTRA_ARG)
             intent?.removeExtra(app.truenascompanion.notify.DeepLinkGuard.EXTRA_SIG)
         }
-        if (link != null) (application as TrueNasApp).container.deepLinks.value = link
+        if (link != null) {
+            (application as TrueNasApp).container.deepLinks.value = link
+            // A deep link decides the screen: don't let a long-return Home request override it.
+            app.truenascompanion.ui.launch.HomeReset.noteDeepLink()
+        }
     }
 }
