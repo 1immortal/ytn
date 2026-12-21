@@ -461,7 +461,7 @@ private fun AuthenticatorRow(domain: String, auths: List<AcmeAuthenticator>, sel
             value = auths.firstOrNull { it.id == selected }?.let { a -> a.name + (a.type?.let { " ($it)" } ?: "") } ?: "Choose…",
             onValueChange = {}, readOnly = true, singleLine = true, label = { Text(domain, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(open) },
-            modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryNotEditable),
+            modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
         )
         ExposedDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             auths.forEach { a -> DropdownMenuItem(text = { Text(a.name + (a.type?.let { " ($it)" } ?: "")) }, onClick = { open = false; onSelect(a.id) }) }
