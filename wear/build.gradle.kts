@@ -9,7 +9,11 @@ plugins {
 
 android {
     namespace = "app.truenascompanion.wear"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         // Same application id and signing key as the phone app: the Wearable Data Layer only connects apps whose

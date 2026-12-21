@@ -10,7 +10,11 @@ android {
         unitTests.isIncludeAndroidResources = true
     }
     namespace = "app.truenascompanion"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "app.truenascompanion"
