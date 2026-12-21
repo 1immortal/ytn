@@ -1,0 +1,1 @@
+• Fixed a freeze where coming back to YTN after 5 minutes or more in the background could leave the screen unresponsive until the app was force-closed. It now returns to the right screen and loads fresh info as usual.
