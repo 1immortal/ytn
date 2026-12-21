@@ -202,7 +202,7 @@ fun AppRoot() {
     val homeResets by app.truenascompanion.ui.launch.HomeResetSignal.resets.collectAsStateWithLifecycle()
     // Hoisted above the lock gate so the current screen (and its ViewModels) survive locking.
     val nav = androidx.compose.runtime.key(homeResets) { rememberNavController() }
-    HomeResetEffect(container)
+    HomeResetEffect(container, nav)
     val guard = app.truenascompanion.ui.lock.rememberDangerGuard()
     val lockGuard = app.truenascompanion.ui.lock.rememberLockGuard()
     androidx.compose.runtime.CompositionLocalProvider(
@@ -211,7 +211,11 @@ fun AppRoot() {
         // 1.12.0: tablet, foldable and landscape layouts follow the window size class.
         app.truenascompanion.ui.adaptive.LocalWindowLayout provides app.truenascompanion.ui.adaptive.rememberWindowLayout(),
     ) {
-        app.truenascompanion.ui.lock.LockGate { AppContent(container, list, nav) }
+        // Keyed on homeResets alongside rememberNavController() so NavHost is recreated for the new controller
+        // (otherwise NavHost's DisposableEffect(lifecycleOwner) never attaches the new controller and screens stall).
+        app.truenascompanion.ui.lock.LockGate {
+            androidx.compose.runtime.key(homeResets) { AppContent(container, list, nav) }
+        }
     }
 }
 
@@ -220,14 +224,16 @@ fun AppRoot() {
  * onStart still wins, then checks the setting and any pending deep link again before resetting.
  */
 @Composable
-private fun HomeResetEffect(container: app.truenascompanion.AppContainer) {
+private fun HomeResetEffect(container: app.truenascompanion.AppContainer, nav: NavHostController) {
     val request by app.truenascompanion.ui.launch.HomeReset.request.collectAsStateWithLifecycle()
+    val latestNav by androidx.compose.runtime.rememberUpdatedState(nav)
     LaunchedEffect(request) {
         val r = request ?: return@LaunchedEffect
         kotlinx.coroutines.delay(app.truenascompanion.ui.launch.HomeResetSignal.DEEP_LINK_GRACE_MS)
         val remember = container.settings.rememberLastScreen.first()
         val noted = app.truenascompanion.ui.launch.HomeReset.takeDeepLinkNote()
         if (app.truenascompanion.ui.launch.HomeResetDecision.goHome(remember, noted, container.deepLinks.value != null)) {
+            runCatching { latestNav.popBackStack(latestNav.graph.id, inclusive = true) }
             app.truenascompanion.ui.launch.HomeResetSignal.reset()
         }
         app.truenascompanion.ui.launch.HomeReset.clear(r)
